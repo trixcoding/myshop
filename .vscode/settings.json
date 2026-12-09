@@ -1,0 +1,7 @@
+{
+  "workbench.editor.customLabels.enabled": true,
+  "workbench.editor.labelFormat": "short",
+  "workbench.editor.customLabels.patterns": {
+    "**/*": "${filename} (${dirname(1)}/${dirname})"
+  }
+}
