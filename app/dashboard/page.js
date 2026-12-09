@@ -22,7 +22,6 @@ import {
   Map,
   Plus,
 } from "lucide-react";
-export const instant = false;
 const menus = [
   {
     title: "سفارش‌ها و پرداخت‌ها",
