@@ -145,8 +145,51 @@ export default async function DashboardPage() {
           {/* Avatar & Identity */}
           <div className="relative flex flex-col gap-5">
             <div className="flex min-w-0 items-start gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-green)] text-white shadow-sm">
-                <UserRound size={27} strokeWidth={1.6} />
+              {/* Gender Based Avatar */}
+              <div
+                className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl shadow-sm ${
+                  user.sex === "male"
+                    ? "bg-[var(--brand-green)]/10 text-[var(--brand-green)]"
+                    : user.sex === "female"
+                      ? "bg-pink-100 text-pink-500"
+                      : "bg-gray-100 text-gray-400"
+                }`}
+              >
+                {user.sex === "male" ? (
+                  <UserRound size={27} strokeWidth={1.6} />
+                ) : user.sex === "female" ? (
+                  <>
+                    <UserRound size={27} strokeWidth={1.6} />
+
+                    {/* Pink Bow */}
+                    <svg
+                      className="absolute -top-1 -right-1"
+                      width="22"
+                      height="18"
+                      viewBox="0 0 22 18"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M10 8L3 2C1 1 0 4 2 7L9 10L10 8Z"
+                        fill="#F9A8D4"
+                        stroke="#EC4899"
+                        strokeWidth="1"
+                      />
+
+                      <path
+                        d="M12 8L19 2C21 1 22 4 20 7L13 10L12 8Z"
+                        fill="#F9A8D4"
+                        stroke="#EC4899"
+                        strokeWidth="1"
+                      />
+
+                      <circle cx="11" cy="9" r="2.5" fill="#EC4899" />
+                    </svg>
+                  </>
+                ) : (
+                  <span className="text-2xl font-semibold">?</span>
+                )}
               </div>
 
               <div className="min-w-0 flex-1">
@@ -168,7 +211,7 @@ export default async function DashboardPage() {
               </div>
             </div>
 
-            {/* Centered User Name Form */}
+            {/* User Name Form */}
             {!user.name?.trim() && (
               <div className="flex w-full justify-center">
                 <UserNameForm />

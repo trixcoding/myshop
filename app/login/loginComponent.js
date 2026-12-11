@@ -1,27 +1,56 @@
 "use client";
 
-import { useActionState, useState, useEffect } from "react";
+import { useActionState, useState, useEffect, useRef } from "react";
+
 import { sendCodeAction, verifyCodeAction } from "@/actions/login.js";
+
+const initialState = {
+  success: false,
+  error: null,
+  remainingSeconds: null,
+};
 
 export default function LoginComponent() {
   const [number, setNumber] = useState("");
+  const [code, setCode] = useState("");
   const [step, setStep] = useState(1);
 
-  const [sendState, sendAction, isSending] = useActionState(sendCodeAction, {
-    success: false,
-    error: null,
-  });
+  const sendRequested = useRef(false);
+
+  const [sendState, sendAction, isSending] = useActionState(
+    sendCodeAction,
+    initialState,
+  );
 
   const [verifyState, verifyAction, isVerifying] = useActionState(
     verifyCodeAction,
-    { success: false, error: null },
+    initialState,
   );
 
+  // Handle successful OTP sending
   useEffect(() => {
-    if (sendState.success && step === 1) {
+    if (!sendRequested.current || isSending) return;
+
+    sendRequested.current = false;
+
+    if (sendState.success) {
       setStep(2);
+      setCode("");
     }
-  }, [sendState.success, step]);
+  }, [sendState, isSending]);
+
+  // Change phone number
+  function handleChangeNumber() {
+    setStep(1);
+    setCode("");
+  }
+
+  // Only allow 6 numeric digits
+  function handleCodeChange(e) {
+    const value = e.target.value.replace(/\D/g, "").slice(0, 6);
+
+    setCode(value);
+  }
 
   return (
     <main
@@ -98,12 +127,16 @@ export default function LoginComponent() {
             </p>
           </div>
 
-          {/* Step 1 */}
+          {/* Step 1: Phone Number */}
           {step === 1 && (
-            <form action={sendAction} className="space-y-3">
+            <form
+              action={sendAction}
+              onSubmit={() => {
+                sendRequested.current = true;
+              }}
+              className="space-y-3"
+            >
               <div>
-                
-
                 <input
                   id="number"
                   type="tel"
@@ -112,6 +145,9 @@ export default function LoginComponent() {
                   value={number}
                   onChange={(e) => setNumber(e.target.value)}
                   required
+                  minLength={11}
+                  maxLength={11}
+                  pattern="09[0-9]{9}"
                   dir="ltr"
                   autoComplete="tel"
                   className="w-full h-11 bg-brand-cool-white border border-brand-light-gray rounded-lg px-4 text-sm text-brand-black placeholder:text-stone-400 outline-none transition focus:border-brand-green focus:ring-2 focus:ring-brand-green/10"
@@ -122,7 +158,7 @@ export default function LoginComponent() {
                 <p className="text-xs text-brand-burgundy">{sendState.error}</p>
               )}
 
-              {sendState.remainingSeconds && (
+              {sendState.remainingSeconds > 0 && (
                 <p className="text-xs text-brand-stone-gray">
                   لطفاً {sendState.remainingSeconds} ثانیه دیگر دوباره تلاش
                   کنید.
@@ -139,29 +175,26 @@ export default function LoginComponent() {
             </form>
           )}
 
-          {/* Step 2 */}
+          {/* Step 2: OTP Verification */}
           {step === 2 && (
             <form action={verifyAction} className="space-y-3">
+              <input type="hidden" name="number" value={number} />
+
               <div>
-                <label
-                  htmlFor="code"
-                  className="block text-xs font-medium text-brand-black mb-2"
-                >
-                  کد تأیید
-                </label>
-
-                <input type="hidden" name="number" value={number} />
-
                 <input
                   id="code"
                   type="text"
                   name="code"
                   placeholder="کد ۶ رقمی"
+                  value={code}
+                  onChange={handleCodeChange}
                   required
+                  minLength={6}
+                  maxLength={6}
+                  pattern="[0-9]{6}"
                   dir="ltr"
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  maxLength={6}
                   className="w-full h-11 bg-brand-cool-white border border-brand-light-gray rounded-lg px-4 text-center tracking-[0.5em] text-lg text-brand-black placeholder:text-stone-400 placeholder:tracking-normal outline-none transition focus:border-brand-green focus:ring-2 focus:ring-brand-green/10"
                 />
               </div>
@@ -180,7 +213,7 @@ export default function LoginComponent() {
 
               <button
                 type="submit"
-                disabled={isVerifying}
+                disabled={isVerifying || code.length !== 6}
                 className="w-full h-11 bg-brand-green hover:bg-brand-green-hover text-white text-sm font-medium rounded-lg transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isVerifying ? "در حال بررسی..." : "تأیید و ورود"}
@@ -188,8 +221,9 @@ export default function LoginComponent() {
 
               <button
                 type="button"
-                onClick={() => setStep(1)}
-                className="w-full text-xs text-stone-500 hover:text-brand-green transition py-1"
+                onClick={handleChangeNumber}
+                disabled={isVerifying}
+                className="w-full text-xs text-stone-500 hover:text-brand-green transition py-1 disabled:opacity-50"
               >
                 تغییر شماره همراه
               </button>

@@ -149,6 +149,7 @@ export async function setFullName(formData) {
   // 2. Get FormData
   const firstName = formData.get("userFirst")?.trim();
   const lastName = formData.get("userLast")?.trim();
+  const sex = formData.get("gender");
 
   // 3. Validation
   if (!firstName || !lastName) {
@@ -159,15 +160,21 @@ export async function setFullName(formData) {
     throw new Error("نام و نام خانوادگی نباید بیشتر از ۵۰ کاراکتر باشند.");
   }
 
+  if (!["male", "female"].includes(sex)) {
+    throw new Error("جنسیت انتخاب‌شده معتبر نیست.");
+  }
+
   // 4. Combine names
   const fullName = `${firstName} ${lastName}`;
 
   // 5. Update Database
   const result = await sql`
     UPDATE users
-    SET name = ${fullName}
+    SET
+      name = ${fullName},
+      sex = ${sex}
     WHERE id = ${user.id}
-    RETURNING id, name
+    RETURNING id, name, sex
   `;
 
   if (result.length === 0) {
@@ -179,6 +186,6 @@ export async function setFullName(formData) {
 
   return {
     success: true,
-    message: "نام و نام خانوادگی با موفقیت ثبت شد.",
+    message: "اطلاعات شخصی با موفقیت ثبت شد.",
   };
 }
