@@ -1,4 +1,4 @@
-import { getUsers } from "@/app/neon";
+import { getUsers } from "@/neon";
 import { Suspense } from "react";
 import AddUserForm from "./addUser";
 import DeleteBtn from "./DeleteBtn";
