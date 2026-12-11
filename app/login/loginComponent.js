@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useEffect } from "react";
-import { sendCodeAction, verifyCodeAction } from "@/app/actions/login.js";
+import { sendCodeAction, verifyCodeAction } from "@/actions/login.js";
 
 export default function LoginComponent() {
   const [number, setNumber] = useState("");

@@ -40,12 +40,14 @@ export default function SearchInput() {
               ? "max-w-0 translate-x-2 opacity-0"
               : "max-w-[80px] opacity-100"
           }`}
-        >جست و جو</span>
+        >
+          جست و جو
+        </span>
       </button>
 
       {/* Input */}
       <input
-        type="search"
+        type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="جستجوی محصولات..."

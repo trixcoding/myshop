@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import DashboardAuth from "./dashboardauth";
-import { LoadingSkeleton } from "@/app/loadingskeleton";
+import { LoadingSkeleton } from "@/loadingskeleton";
 
 export default function DashboardLayout({ children }) {
   return (

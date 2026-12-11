@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ShoppingBag, LogIn, Menu, Headset } from "lucide-react";
+import { ShoppingBag, LogIn, Menu, Headset, Grid2X2, ShirtIcon, Shirt } from "lucide-react";
 import Link from "next/link";
 import SearchInput from "./Search";
 import Categories from "./Category";
@@ -32,8 +32,10 @@ export default function HomePage() {
           {/* Right Menu */}
           <div className="flex flex-col items-start gap-6">
             <button className="flex items-center gap-3 transition hover:opacity-60">
-              <LogIn size={25} strokeWidth={2} />
-              <span className="text-sm"><Link href="/login">ورود / ثبت نام</Link></span>
+              <Shirt size={25} strokeWidth={1.8} />
+              <span className="text-sm">
+                <Link href="/products">محصولات</Link>
+              </span>
             </button>
 
             <SearchInput />
