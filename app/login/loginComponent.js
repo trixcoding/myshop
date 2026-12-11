@@ -102,12 +102,7 @@ export default function LoginComponent() {
           {step === 1 && (
             <form action={sendAction} className="space-y-3">
               <div>
-                <label
-                  htmlFor="number"
-                  className="block text-xs font-medium text-brand-black mb-2"
-                >
-                  شماره همراه
-                </label>
+                
 
                 <input
                   id="number"
