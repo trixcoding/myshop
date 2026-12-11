@@ -3,7 +3,7 @@ import { UserRound, Sparkles, ArrowLeft } from "lucide-react";
 
 export default function UserNameForm() {
   return (
-    <div className="mt-5 flex w-full justify-center">
+    <div className="mt-5  w-full">
       <div className="w-full max-w-xl rounded-2xl border border-[var(--brand-green)]/15 bg-white p-4 sm:p-5">
         {/* Header */}
         <div className="mb-5 flex items-start gap-3">

@@ -143,7 +143,7 @@ export default async function DashboardPage() {
           <div className="absolute -left-12 -top-16 h-40 w-40 rounded-full bg-[var(--brand-green)]/5 blur-3xl" />
 
           {/* Avatar & Identity */}
-          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative flex flex-col gap-5">
             <div className="flex min-w-0 items-start gap-4">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-green)] text-white shadow-sm">
                 <UserRound size={27} strokeWidth={1.6} />
@@ -165,10 +165,15 @@ export default async function DashboardPage() {
                   <Phone size={13} />
                   <span dir="ltr">{user.number}</span>
                 </div>
-
-                {!user.name?.trim() && <UserNameForm />}
               </div>
             </div>
+
+            {/* Centered User Name Form */}
+            {!user.name?.trim() && (
+              <div className="flex w-full justify-center">
+                <UserNameForm />
+              </div>
+            )}
           </div>
 
           {/* User Addresses */}
