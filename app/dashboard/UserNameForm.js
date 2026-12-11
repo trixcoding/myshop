@@ -1,7 +1,52 @@
+"use client";
+
+import { useState } from "react";
+import dynamic from "next/dynamic";
+
+import persian from "react-date-object/calendars/persian";
+import gregorian from "react-date-object/calendars/gregorian";
+import persian_fa from "react-date-object/locales/persian_fa";
+
+import {
+  UserRound,
+  Sparkles,
+  ArrowLeft,
+  Mars,
+  Venus,
+  CalendarDays,
+} from "lucide-react";
+
 import { setFullName } from "@/auth/auth";
-import { UserRound, Sparkles, ArrowLeft, Mars, Venus } from "lucide-react";
+
+const DatePicker = dynamic(() => import("react-multi-date-picker"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-12 w-full animate-pulse rounded-xl bg-gray-100" />
+  ),
+});
 
 export default function UserNameForm() {
+  const [birthDate, setBirthDate] = useState("");
+  const [selectedDate, setSelectedDate] = useState(null);
+
+  // Convert Persian date to Gregorian before submitting
+  function handleBirthDateChange(date) {
+    if (!date) {
+      setSelectedDate(null);
+      setBirthDate("");
+      return;
+    }
+
+    const gregorianDate = date.convert(gregorian);
+
+    const year = String(gregorianDate.year).padStart(4, "0");
+    const month = String(gregorianDate.month.number).padStart(2, "0");
+    const day = String(gregorianDate.day).padStart(2, "0");
+
+    setSelectedDate(date);
+    setBirthDate(`${year}-${month}-${day}`);
+  }
+
   return (
     <div className="mt-5 w-full">
       <div className="w-full max-w-xl rounded-2xl border border-[var(--brand-green)]/15 bg-white p-4 sm:p-5">
@@ -16,11 +61,13 @@ export default function UserNameForm() {
               <h3 className="text-sm font-bold text-[var(--brand-black)]">
                 تکمیل اطلاعات شخصی
               </h3>
+
               <Sparkles size={14} className="text-[#B49A67]" />
             </div>
 
             <p className="mt-1 text-xs leading-6 text-gray-500">
-              برای تجربه بهتر خرید، لطفاً اطلاعات شخصی خود را تکمیل کنید.
+              اطلاعات خود را تکمیل کنید تا از پیشنهادها و تخفیف‌های ویژه
+              بهره‌مند شوید.
             </p>
           </div>
         </div>
@@ -109,10 +156,48 @@ export default function UserNameForm() {
             </div>
           </div>
 
+          {/* Birth Date */}
+          <div className="mt-4">
+            <label
+              htmlFor="birthDatePicker"
+              className="mb-2 block text-xs font-semibold text-gray-600"
+            >
+              تاریخ تولد
+            </label>
+
+            <div className="relative">
+              <DatePicker
+                calendar={persian}
+                locale={persian_fa}
+                value={selectedDate}
+                onChange={handleBirthDateChange}
+                calendarPosition="bottom-right"
+                format="YYYY/MM/DD"
+                maxDate={new Date()}
+                placeholder="روز، ماه و سال تولد خود را انتخاب کنید"
+                inputClass="w-full rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-cool-white)] py-3 pr-10 pl-3 text-sm text-[var(--brand-black)] outline-none transition focus:border-[var(--brand-green)] focus:bg-white"
+                containerClassName="w-full"
+                id="birthDatePicker"
+              />
+
+              <CalendarDays
+                size={17}
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+              />
+            </div>
+
+            <input type="hidden" name="birthDate" value={birthDate} required />
+
+            <p className="mt-2 text-[11px] leading-5 text-gray-400">
+              ثبت تاریخ تولد برای تکمیل اطلاعات حساب کاربری و فعال‌سازی هدیه
+              تولد الزامی است.
+            </p>
+          </div>
+
           {/* Submit */}
           <button
             type="submit"
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-green)] px-5 py-3 text-xs font-bold text-white transition duration-300 hover:bg-[var(--brand-green-hover)] sm:w-auto"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-green)] px-5 py-3 text-xs font-bold text-white transition duration-300 hover:bg-[var(--brand-green-hover)] sm:w-auto"
           >
             ثبت اطلاعات
             <ArrowLeft size={15} />

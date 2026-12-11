@@ -1,6 +1,14 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import {
+  useActionState,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useId,
+} from "react";
+
 import {
   MapPin,
   Map,
@@ -10,14 +18,265 @@ import {
   ArrowLeft,
   CheckCircle2,
   LoaderCircle,
+  ChevronDown,
+  Search,
+  Check,
 } from "lucide-react";
 
 import { addAddresses } from "@/auth/auth";
+
+import provinces from "@/data/provinces.json";
+import cities from "@/data/cities.json";
 
 const initialState = {
   success: false,
   message: "",
 };
+
+// Normalize Persian and Arabic characters
+function normalize(value = "") {
+  return String(value)
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/\u200c/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+// Searchable Combobox
+function SearchableCombobox({
+  icon: Icon,
+  placeholder,
+  query,
+  onQueryChange,
+  options,
+  selectedId,
+  onSelect,
+  disabled = false,
+}) {
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const containerRef = useRef(null);
+  const inputRef = useRef(null);
+  const listId = useId();
+
+  // Filter options
+  const filteredOptions = useMemo(() => {
+    const search = normalize(query);
+
+    return options.filter((option) => normalize(option.name).includes(search));
+  }, [options, query]);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    function handleOutsideClick(event) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target)
+      ) {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideClick);
+    };
+  }, []);
+
+  // Reset active option when results change
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query, options]);
+
+  // Select option
+  function handleSelect(option) {
+    onSelect(option);
+    setOpen(false);
+    setActiveIndex(0);
+  }
+
+  // Keyboard navigation
+  function handleKeyDown(event) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+
+      if (filteredOptions.length === 0) return;
+
+      setOpen(true);
+
+      setActiveIndex((current) =>
+        Math.min(current + 1, filteredOptions.length - 1),
+      );
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+
+      if (filteredOptions.length === 0) return;
+
+      setActiveIndex((current) => Math.max(current - 1, 0));
+    }
+
+    if (event.key === "Enter" && open) {
+      event.preventDefault();
+
+      const option = filteredOptions[activeIndex];
+
+      if (option) {
+        handleSelect(option);
+      }
+    }
+
+    if (event.key === "Escape") {
+      setOpen(false);
+    }
+  }
+
+  return (
+    <div ref={containerRef} className="relative w-full">
+      {/* Input */}
+      <div
+        className={`
+          flex h-12 items-center gap-3
+          rounded-xl border px-4
+          transition-all duration-200
+          ${
+            disabled
+              ? "cursor-not-allowed border-[#E6EAE6] bg-[#F0F1EF] opacity-60"
+              : "border-[#E6EAE6] bg-[#F7F8F6] hover:border-[#B9C9BE] focus-within:border-brand-green focus-within:bg-white focus-within:ring-[3px] focus-within:ring-brand-green/10"
+          }
+        `}
+      >
+        <Icon size={18} strokeWidth={1.7} className="shrink-0 text-[#929C94]" />
+
+        <input
+          ref={inputRef}
+          type="text"
+          value={query}
+          disabled={disabled}
+          autoComplete="off"
+          placeholder={placeholder}
+          onFocus={() => setOpen(true)}
+          onKeyDown={handleKeyDown}
+          onChange={(event) => {
+            onQueryChange(event.target.value);
+            setOpen(true);
+            setActiveIndex(0);
+          }}
+          role="combobox"
+          aria-expanded={open}
+          aria-autocomplete="list"
+          aria-controls={listId}
+          aria-activedescendant={
+            open && filteredOptions[activeIndex]
+              ? `${listId}-${activeIndex}`
+              : undefined
+          }
+          className="
+            min-w-0 flex-1 bg-transparent
+            text-sm text-[#202923]
+            outline-none
+            placeholder:text-[#A5ADA6]
+            disabled:cursor-not-allowed
+          "
+        />
+
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => {
+            setOpen((current) => !current);
+            inputRef.current?.focus();
+          }}
+          className="
+            shrink-0 text-[#929C94]
+            transition hover:text-brand-green
+            disabled:cursor-not-allowed
+          "
+          aria-label="نمایش گزینه‌ها"
+          tabIndex={-1}
+        >
+          <ChevronDown
+            size={18}
+            className={`transition-transform duration-200 ${
+              open ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+      </div>
+
+      {/* Dropdown */}
+      {open && !disabled && (
+        <div
+          className="
+            absolute right-0 top-full z-[60]
+            mt-2 w-full
+            overflow-hidden rounded-xl
+            border border-[#E6EAE6]
+            bg-white shadow-xl shadow-black/5
+          "
+        >
+          <div
+            id={listId}
+            role="listbox"
+            className="max-h-56 overflow-y-auto p-2"
+          >
+            {filteredOptions.length > 0 ? (
+              filteredOptions.map((option, index) => {
+                const selected = selectedId === option.id;
+                const active = activeIndex === index;
+
+                return (
+                  <button
+                    key={option.id}
+                    id={`${listId}-${index}`}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => handleSelect(option)}
+                    className={`
+                      flex w-full items-center justify-between
+                      rounded-lg px-3 py-3
+                      text-right text-sm
+                      transition-colors
+                      ${
+                        active || selected
+                          ? "bg-[#EDF3ED] text-brand-green"
+                          : "text-[#343D36] hover:bg-[#F7F8F6]"
+                      }
+                    `}
+                  >
+                    <span>{option.name}</span>
+
+                    {selected && (
+                      <Check size={17} className="text-brand-green" />
+                    )}
+                  </button>
+                );
+              })
+            ) : (
+              <div className="flex flex-col items-center gap-2 py-7 text-center">
+                <Search size={20} className="text-[#A5ADA6]" />
+
+                <p className="text-xs text-[#929B93]">نتیجه‌ای پیدا نشد.</p>
+              </div>
+            )}
+          </div>
+
+          <div className="border-t border-[#EDF0ED] px-3 py-2">
+            <p className="text-[10px] text-[#A0A8A0]">
+              {filteredOptions.length} گزینه
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function AddressForm({ onSuccess, userId }) {
   const [state, formAction, pending] = useActionState(
@@ -25,29 +284,81 @@ export default function AddressForm({ onSuccess, userId }) {
     initialState,
   );
 
+  // Province state
+  const [provinceQuery, setProvinceQuery] = useState("");
+  const [selectedProvince, setSelectedProvince] = useState(null);
+
+  // City state
+  const [cityQuery, setCityQuery] = useState("");
+  const [selectedCity, setSelectedCity] = useState(null);
+
+  // Get cities of selected province
+  const filteredCities = useMemo(() => {
+    if (!selectedProvince) return [];
+
+    return cities.filter(
+      (city) => Number(city.province_id) === Number(selectedProvince.id),
+    );
+  }, [selectedProvince]);
+
+  // Province selection
+  function handleProvinceSelect(province) {
+    setSelectedProvince(province);
+    setProvinceQuery(province.name);
+
+    setSelectedCity(null);
+    setCityQuery("");
+  }
+
+  // Province search
+  function handleProvinceSearch(value) {
+    setProvinceQuery(value);
+    setSelectedProvince(null);
+
+    setSelectedCity(null);
+    setCityQuery("");
+  }
+
+  // City selection
+  function handleCitySelect(city) {
+    setSelectedCity(city);
+    setCityQuery(city.name);
+  }
+
+  // City search
+  function handleCitySearch(value) {
+    setCityQuery(value);
+    setSelectedCity(null);
+  }
+
+  // Handle successful submission
   useEffect(() => {
     if (state.success) {
       onSuccess?.();
     }
   }, [state.success, onSuccess]);
 
+  const validCity =
+    selectedCity &&
+    filteredCities.some((city) => Number(city.id) === Number(selectedCity.id));
+
   return (
-    <div
-      className="
-  w-full max-w-[540px]
-  max-h-[90vh] overflow-y-auto
-  bg-[#FAFBFA]
-  rounded-2xl
-  p-6 sm:p-8
-  shadow-2xl
-  border border-white/70
-  overflow-hidden
-"
-    >
-      <form action={formAction} className="space-y-6 ">
+    <div className="w-full">
+      <form action={formAction} className="space-y-6">
+        {/* Hidden selected values */}
+        <input
+          type="hidden"
+          name="province"
+          value={selectedProvince?.name || ""}
+        />
+
+        <input type="hidden" name="city" value={selectedCity?.name || ""} />
+
+        {userId && <input type="hidden" name="userId" value={userId} />}
+
         {/* Header */}
         <div className="flex items-center gap-3 border-b border-[#EDF0ED] pb-5">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF0EA]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF0EA]">
             <MapPin size={21} strokeWidth={1.7} className="text-brand-green" />
           </div>
 
@@ -55,58 +366,50 @@ export default function AddressForm({ onSuccess, userId }) {
             <h3 className="text-[15px] font-semibold text-[#202923]">
               اطلاعات آدرس
             </h3>
-            <p className="mt-1 text-xs text-[#929B93]">
+
+            <p className="mt-1 text-xs leading-6 text-[#929B93]">
               مشخصات محل دریافت سفارش را وارد کنید.
             </p>
           </div>
         </div>
 
         {/* Province & City */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+          {/* Province */}
           <div>
             <label className="mb-2.5 block text-[13px] font-medium text-[#343D36]">
               استان
             </label>
 
-            <div className="relative">
-              <Map
-                size={17}
-                strokeWidth={1.7}
-                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#929C94]"
-              />
-
-              <input
-                type="text"
-                name="province"
-                required
-                maxLength={100}
-                placeholder="مثلاً تهران"
-                className="h-[50px] w-full rounded-xl border border-[#E6EAE6] bg-[#F7F8F6] px-4 pr-11 text-sm text-[#202923] outline-none transition-all duration-300 placeholder:text-[#A5ADA6] hover:border-[#B9C9BE] focus:border-brand-green focus:bg-white focus:ring-[3px] focus:ring-brand-green/10"
-              />
-            </div>
+            <SearchableCombobox
+              icon={Map}
+              placeholder="انتخاب استان"
+              options={provinces}
+              query={provinceQuery}
+              onQueryChange={handleProvinceSearch}
+              selectedId={selectedProvince?.id}
+              onSelect={handleProvinceSelect}
+            />
           </div>
 
+          {/* City */}
           <div>
             <label className="mb-2.5 block text-[13px] font-medium text-[#343D36]">
               شهر
             </label>
 
-            <div className="relative">
-              <Navigation
-                size={17}
-                strokeWidth={1.7}
-                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#929C94]"
-              />
-
-              <input
-                type="text"
-                name="city"
-                required
-                maxLength={100}
-                placeholder="مثلاً کرج"
-                className="h-[50px] w-full rounded-xl border border-[#E6EAE6] bg-[#F7F8F6] px-4 pr-11 text-sm text-[#202923] outline-none transition-all duration-300 placeholder:text-[#A5ADA6] hover:border-[#B9C9BE] focus:border-brand-green focus:bg-white focus:ring-[3px] focus:ring-brand-green/10"
-              />
-            </div>
+            <SearchableCombobox
+              icon={Navigation}
+              placeholder={
+                selectedProvince ? "انتخاب شهر" : "ابتدا استان را انتخاب کنید"
+              }
+              options={filteredCities}
+              query={cityQuery}
+              onQueryChange={handleCitySearch}
+              selectedId={selectedCity?.id}
+              onSelect={handleCitySelect}
+              disabled={!selectedProvince}
+            />
           </div>
         </div>
 
@@ -120,14 +423,26 @@ export default function AddressForm({ onSuccess, userId }) {
             name="address"
             required
             maxLength={500}
-            rows={3}
+            rows={4}
             placeholder="نام خیابان، کوچه، محله و جزئیات آدرس..."
-            className="min-h-[110px] w-full resize-none rounded-xl border border-[#E6EAE6] bg-[#F7F8F6] p-4 text-sm leading-7 text-[#202923] outline-none transition-all duration-300 placeholder:text-[#A5ADA6] hover:border-[#B9C9BE] focus:border-brand-green focus:bg-white focus:ring-[3px] focus:ring-brand-green/10"
+            className="
+              min-h-[120px] w-full resize-none
+              rounded-xl border border-[#E6EAE6]
+              bg-[#F7F8F6] p-4
+              text-sm leading-7 text-[#202923]
+              outline-none transition-all duration-200
+              placeholder:text-[#A5ADA6]
+              hover:border-[#B9C9BE]
+              focus:border-brand-green
+              focus:bg-white
+              focus:ring-[3px] focus:ring-brand-green/10
+            "
           />
         </div>
 
         {/* Plaque & Postal Code */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+          {/* Plaque */}
           <div>
             <label className="mb-2.5 block text-[13px] font-medium text-[#343D36]">
               شماره پلاک
@@ -137,7 +452,12 @@ export default function AddressForm({ onSuccess, userId }) {
               <Hash
                 size={17}
                 strokeWidth={1.7}
-                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#929C94]"
+                className="
+                  pointer-events-none absolute
+                  right-4 top-1/2
+                  -translate-y-1/2
+                  text-[#929C94]
+                "
               />
 
               <input
@@ -145,12 +465,24 @@ export default function AddressForm({ onSuccess, userId }) {
                 name="plaque"
                 required
                 maxLength={20}
-                placeholder="شماره پلاک"
-                className="h-[50px] w-full rounded-xl border border-[#E6EAE6] bg-[#F7F8F6] px-4 pr-11 text-sm text-[#202923] outline-none transition-all duration-300 placeholder:text-[#A5ADA6] hover:border-[#B9C9BE] focus:border-brand-green focus:bg-white focus:ring-[3px] focus:ring-brand-green/10"
+                className="
+                  h-12 w-full rounded-xl
+                  border border-[#E6EAE6]
+                  bg-[#F7F8F6]
+                  px-4 pr-11
+                  text-sm text-[#202923]
+                  outline-none transition-all duration-200
+                  placeholder:text-[#A5ADA6]
+                  hover:border-[#B9C9BE]
+                  focus:border-brand-green
+                  focus:bg-white
+                  focus:ring-[3px] focus:ring-brand-green/10
+                "
               />
             </div>
           </div>
 
+          {/* Postal Code */}
           <div>
             <label className="mb-2.5 block text-[13px] font-medium text-[#343D36]">
               کد پستی
@@ -160,7 +492,12 @@ export default function AddressForm({ onSuccess, userId }) {
               <Mail
                 size={17}
                 strokeWidth={1.7}
-                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#929C94]"
+                className="
+                  pointer-events-none absolute
+                  right-4 top-1/2
+                  -translate-y-1/2
+                  text-[#929C94]
+                "
               />
 
               <input
@@ -171,9 +508,20 @@ export default function AddressForm({ onSuccess, userId }) {
                 minLength={10}
                 inputMode="numeric"
                 pattern="[0-9]{10}"
-                placeholder="۱۰ رقم کد پستی"
                 dir="ltr"
-                className="h-[50px] w-full rounded-xl border border-[#E6EAE6] bg-[#F7F8F6] px-4 pr-11 text-sm tracking-widest text-[#202923] outline-none transition-all duration-300 placeholder:text-[#A5ADA6] hover:border-[#B9C9BE] focus:border-brand-green focus:bg-white focus:ring-[3px] focus:ring-brand-green/10"
+                className="
+                  h-12 w-full rounded-xl
+                  border border-[#E6EAE6]
+                  bg-[#F7F8F6]
+                  px-4 pr-11
+                  text-sm tracking-widest text-[#202923]
+                  outline-none transition-all duration-200
+                  placeholder:text-[#A5ADA6]
+                  hover:border-[#B9C9BE]
+                  focus:border-brand-green
+                  focus:bg-white
+                  focus:ring-[3px] focus:ring-brand-green/10
+                "
               />
             </div>
           </div>
@@ -184,13 +532,18 @@ export default function AddressForm({ onSuccess, userId }) {
           <div
             role="status"
             aria-live="polite"
-            className={`flex items-center gap-2 rounded-xl p-3.5 text-sm ${
-              state.success
-                ? "bg-[#EDF5EE] text-brand-green"
-                : "bg-[#F9EEEE] text-brand-burgundy"
-            }`}
+            className={`
+              flex items-center gap-2
+              rounded-xl p-3.5 text-sm leading-6
+              ${
+                state.success
+                  ? "bg-[#EDF5EE] text-brand-green"
+                  : "bg-[#F9EEEE] text-brand-burgundy"
+              }
+            `}
           >
-            {state.success && <CheckCircle2 size={18} />}
+            {state.success && <CheckCircle2 size={18} className="shrink-0" />}
+
             <span>{state.message}</span>
           </div>
         )}
@@ -198,8 +551,18 @@ export default function AddressForm({ onSuccess, userId }) {
         {/* Submit */}
         <button
           type="submit"
-          disabled={pending}
-          className="group flex h-[52px] w-full items-center justify-center gap-3 rounded-xl bg-brand-green text-sm font-medium text-brand-cool-white transition-all duration-300 hover:bg-brand-green-hover hover:shadow-lg hover:shadow-brand-green/15 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={pending || !selectedProvince || !validCity}
+          className="
+            group flex h-[52px] w-full
+            items-center justify-center gap-3
+            rounded-xl bg-brand-green
+            text-sm font-medium text-brand-cool-white
+            transition-all duration-300
+            hover:bg-brand-green-hover
+            hover:shadow-lg hover:shadow-brand-green/15
+            active:scale-[0.99]
+            disabled:cursor-not-allowed disabled:opacity-60
+          "
         >
           {pending ? (
             <>
@@ -211,13 +574,16 @@ export default function AddressForm({ onSuccess, userId }) {
               ثبت و ذخیره آدرس
               <ArrowLeft
                 size={17}
-                className="transition-transform duration-300 group-hover:-translate-x-1"
+                className="
+                  transition-transform duration-300
+                  group-hover:-translate-x-1
+                "
               />
             </>
           )}
         </button>
 
-        <p className="text-center text-[11px] text-[#A0A8A0]">
+        <p className="text-center text-[11px] leading-6 text-[#A0A8A0]">
           اطلاعات آدرس شما برای ارسال سفارش استفاده خواهد شد.
         </p>
       </form>

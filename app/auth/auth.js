@@ -150,8 +150,9 @@ export async function setFullName(formData) {
   const firstName = formData.get("userFirst")?.trim();
   const lastName = formData.get("userLast")?.trim();
   const sex = formData.get("gender");
+  const birthDate = formData.get("birthDate")?.trim();
 
-  // 3. Validation
+  // 3. Name Validation
   if (!firstName || !lastName) {
     throw new Error("نام و نام خانوادگی الزامی هستند.");
   }
@@ -160,28 +161,61 @@ export async function setFullName(formData) {
     throw new Error("نام و نام خانوادگی نباید بیشتر از ۵۰ کاراکتر باشند.");
   }
 
+  // 4. Gender Validation
   if (!["male", "female"].includes(sex)) {
     throw new Error("جنسیت انتخاب‌شده معتبر نیست.");
   }
 
-  // 4. Combine names
+  // 5. Birth Date Validation
+  if (typeof birthDate !== "string" || !birthDate) {
+    throw new Error("تاریخ تولد الزامی است.");
+  }
+
+  const birthDateRegex = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+  const match = birthDate.match(birthDateRegex);
+
+  if (!match) {
+    throw new Error("فرمت تاریخ تولد معتبر نیست.");
+  }
+
+  const [, year, month, day] = match;
+
+  const parsedDate = new Date(
+    Date.UTC(Number(year), Number(month) - 1, Number(day)),
+  );
+
+  const isValidDate =
+    parsedDate.getUTCFullYear() === Number(year) &&
+    parsedDate.getUTCMonth() === Number(month) - 1 &&
+    parsedDate.getUTCDate() === Number(day);
+
+  if (
+    !isValidDate ||
+    parsedDate > new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z")
+  ) {
+    throw new Error("تاریخ تولد معتبر نیست.");
+  }
+
+  // 6. Combine Names
   const fullName = `${firstName} ${lastName}`;
 
-  // 5. Update Database
+  // 7. Update Database
   const result = await sql`
     UPDATE users
     SET
       name = ${fullName},
-      sex = ${sex}
+      sex = ${sex},
+      birth = ${birthDate}::date
     WHERE id = ${user.id}
-    RETURNING id, name, sex
+    RETURNING id, name, sex, birth
   `;
 
   if (result.length === 0) {
     throw new Error("کاربر موردنظر پیدا نشد.");
   }
 
-  // 6. Revalidate
+  // 8. Revalidate
   revalidatePath("/dashboard");
 
   return {

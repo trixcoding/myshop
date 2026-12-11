@@ -1,6 +1,6 @@
 import { getCurrent, getAddresses, deleteAddresses } from "@/auth/auth";
 import { redirect } from "next/navigation";
-
+import { getDaysUntilBirthday } from "@/lib/birth";
 import {
   ShoppingBag,
   Heart,
@@ -21,6 +21,7 @@ import {
   MapPinned,
   Map,
   Trash2,
+  Gift,
 } from "lucide-react";
 
 import AddAddressModal from "./AddressModal";
@@ -204,10 +205,31 @@ export default async function DashboardPage() {
                   </span>
                 </div>
 
+                {/* Phone */}
                 <div className="mt-2 flex items-center gap-1.5 text-xs text-gray-500">
                   <Phone size={13} />
                   <span dir="ltr">{user.number}</span>
                 </div>
+
+                {/* Birthday Countdown */}
+                {user.birth &&
+                  (() => {
+                    const days = getDaysUntilBirthday(user.birth);
+
+                    if (days === null) return null;
+
+                    return (
+                      <div className="mt-2.5 flex items-center gap-1.5 text-xs">
+                        <Gift size={14} className="shrink-0 text-[#B49A67]" />
+
+                        <span className="font-medium text-[#94733D]">
+                          {days === 0
+                            ? "تولدت مبارک! 🎂"
+                            : `${days.toLocaleString("fa-IR")} روز تا تولد شما`}
+                        </span>
+                      </div>
+                    );
+                  })()}
               </div>
             </div>
 
