@@ -1,10 +1,8 @@
 import DateObject from "react-date-object";
-
 import gregorian from "react-date-object/calendars/gregorian";
 import persian from "react-date-object/calendars/persian";
 
-// Current date in Tehran timezone
-function getToday() {
+function getTehranToday() {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Tehran",
     year: "numeric",
@@ -16,38 +14,19 @@ function getToday() {
     parts.map(({ type, value }) => [type, value]),
   );
 
-  return new DateObject(`${values.year}-${values.month}-${values.day}`).convert(
-    persian,
-  );
-}
-
-// Calculate days between two Gregorian dates
-function getDaysDifference(start, end) {
-  const startDate = new Date(`${start}T00:00:00Z`);
-  const endDate = new Date(`${end}T00:00:00Z`);
-
-  return Math.round((endDate.getTime() - startDate.getTime()) / 86400000);
-}
-
-// Get birthday in a specific Persian year
-function getBirthday(year, month, day) {
-  const date = new DateObject({
-    date: `${year}/${month}/${day}`,
-    calendar: persian,
+  const todayGregorian = new DateObject({
+    year: Number(values.year),
+    month: Number(values.month),
+    day: Number(values.day),
+    calendar: gregorian,
   });
 
-  // Handle Esfand 30 in non-leap years
-  if (date.year !== year || date.month.number !== month || date.day !== day) {
-    return new DateObject({
-      date: `${year}/12/29`,
-      calendar: persian,
-    }).convert(gregorian);
-  }
+  // ساخت کپی قبل از convert تا todayGregorian تغییر نکند
+  const todayPersian = new DateObject(todayGregorian).convert(persian);
 
-  return date.convert(gregorian);
+  return { todayGregorian, todayPersian };
 }
 
-// Convert date to YYYY-MM-DD
 function toISO(date) {
   return [
     String(date.year).padStart(4, "0"),
@@ -56,28 +35,142 @@ function toISO(date) {
   ].join("-");
 }
 
-// Main function
-export function getDaysUntilBirthday(birthDate) {
-  if (!birthDate) return null;
+function differenceInDays(startISO, endISO) {
+  const [sy, sm, sd] = startISO.split("-").map(Number);
+  const [ey, em, ed] = endISO.split("-").map(Number);
 
-  const birth = new DateObject(String(birthDate).slice(0, 10)).convert(persian);
+  return Math.round(
+    (Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd)) / 86400000,
+  );
+}
 
-  const today = getToday();
+function getPersianBirthdayInGregorian(persianYear, month, day) {
+  const birthday = new DateObject({
+    year: persianYear,
+    month,
+    day,
+    calendar: persian,
+  });
 
-  const month = birth.month.number;
-  const day = birth.day;
-  const year = today.year;
-
-  let nextBirthday = getBirthday(year, month, day);
-
-  let nextBirthdayISO = toISO(nextBirthday);
-
-  const todayISO = toISO(today.convert(gregorian));
-
-  if (nextBirthdayISO < todayISO) {
-    nextBirthday = getBirthday(year + 1, month, day);
-    nextBirthdayISO = toISO(nextBirthday);
+  // بررسی معتبر بودن روز در آن سال (مثلاً ۳۰ اسفند در سال غیرکبیسه)
+  if (
+    birthday.year !== persianYear ||
+    birthday.month.number !== month ||
+    birthday.day !== day
+  ) {
+    return null;
   }
 
-  return getDaysDifference(todayISO, nextBirthdayISO);
+  return birthday.convert(gregorian);
+}
+
+function normalizeBirthDate(value) {
+  if (!value) return null;
+
+  if (typeof value === "string") {
+    // تبدیل اسلش به خط تیره و گرفتن ۱۰ کاراکتر اول (YYYY-MM-DD)
+    return value.trim().slice(0, 10).replace(/\//g, "-");
+  }
+
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return [
+      value.getUTCFullYear(),
+      String(value.getUTCMonth() + 1).padStart(2, "0"),
+      String(value.getUTCDate()).padStart(2, "0"),
+    ].join("-");
+  }
+
+  return null;
+}
+
+export function getDaysUntilBirthday(birthDate) {
+  try {
+    const birthISO = normalizeBirthDate(birthDate);
+    if (!birthISO) return null;
+
+    const match = birthISO.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return null;
+
+    const [, year, month, day] = match.map(Number);
+
+    // اگر سال کوچک‌تر از ۱۵۰۰ بود، یعنی تاریخ ورودی از قبل شمسی است
+    const isInputPersian = year < 1500;
+
+    const birthObj = new DateObject({
+      year,
+      month,
+      day,
+      calendar: isInputPersian ? persian : gregorian,
+    });
+
+    if (
+      birthObj.year !== year ||
+      birthObj.month.number !== month ||
+      birthObj.day !== day
+    ) {
+      return null;
+    }
+
+    const birthPersian = isInputPersian
+      ? birthObj
+      : new DateObject(birthObj).convert(persian);
+
+    const { todayGregorian, todayPersian } = getTehranToday();
+    const todayISO = toISO(todayGregorian);
+
+    // محاسبه تولد در سال جاری شمسی
+    let targetYear = todayPersian.year;
+    let nextBirthday = getPersianBirthdayInGregorian(
+      targetYear,
+      birthPersian.month.number,
+      birthPersian.day,
+    );
+
+    // مدیریت ۳۰ اسفند در سال غیرکبیسه
+    if (
+      !nextBirthday &&
+      birthPersian.month.number === 12 &&
+      birthPersian.day === 30
+    ) {
+      nextBirthday = getPersianBirthdayInGregorian(targetYear, 12, 29);
+    }
+
+    if (!nextBirthday) return null;
+
+    let nextBirthdayISO = toISO(nextBirthday);
+
+    // اگر تاریخ تولد امسال گذشته است، برو به سال بعد شمسی
+    if (nextBirthdayISO < todayISO) {
+      targetYear += 1;
+      nextBirthday = getPersianBirthdayInGregorian(
+        targetYear,
+        birthPersian.month.number,
+        birthPersian.day,
+      );
+
+      if (
+        !nextBirthday &&
+        birthPersian.month.number === 12 &&
+        birthPersian.day === 30
+      ) {
+        nextBirthday = getPersianBirthdayInGregorian(targetYear, 12, 29);
+      }
+
+      if (!nextBirthday) return null;
+      nextBirthdayISO = toISO(nextBirthday);
+    }
+    console.log({
+      birthISO,
+      birthPersian: `${birthPersian.year}/${birthPersian.month.number}/${birthPersian.day}`,
+      todayISO,
+      todayPersian: `${todayPersian.year}/${todayPersian.month.number}/${todayPersian.day}`,
+      nextBirthdayISO,
+      targetYear,
+      days: differenceInDays(todayISO, nextBirthdayISO),
+    });
+    return differenceInDays(todayISO, nextBirthdayISO);
+  } catch (error) {
+    console.error("Birthday calculation error:", error);
+    return null;
+  }
 }

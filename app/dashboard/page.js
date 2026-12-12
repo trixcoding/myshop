@@ -212,24 +212,25 @@ export default async function DashboardPage() {
                 </div>
 
                 {/* Birthday Countdown */}
-                {user.birth &&
-                  (() => {
-                    const days = getDaysUntilBirthday(user.birth);
+                {user.birth && (
+                  <div className="mt-2.5 flex items-center gap-1.5 text-xs">
+                    <Gift size={14} className="shrink-0 text-[#B49A67]" />
 
-                    if (days === null) return null;
+                    <span className="font-medium text-[#94733D]">
+                      {(() => {
+                        const days = getDaysUntilBirthday(user.birth);
 
-                    return (
-                      <div className="mt-2.5 flex items-center gap-1.5 text-xs">
-                        <Gift size={14} className="shrink-0 text-[#B49A67]" />
+                        console.log("Birthday result:", days);
 
-                        <span className="font-medium text-[#94733D]">
-                          {days === 0
-                            ? "تولدت مبارک! 🎂"
-                            : `${days.toLocaleString("fa-IR")} روز تا تولد شما`}
-                        </span>
-                      </div>
-                    );
-                  })()}
+                        if (days === null) return "خطا در محاسبه تاریخ تولد";
+
+                        return days === 0
+                          ? "تولدت مبارک! 🎂"
+                          : `${days.toLocaleString("fa-IR")} روز تا تولد شما`;
+                      })()}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 

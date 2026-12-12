@@ -14,6 +14,8 @@ export async function getCurrent() {
   const result = await sql`
     SELECT
       u.*,
+      u.birth::text AS birth,
+
       s.id AS session_id,
       s.expires_at AS session_expires_at,
       s.created_at AS session_created_at
@@ -151,7 +153,7 @@ export async function setFullName(formData) {
   const lastName = formData.get("userLast")?.trim();
   const sex = formData.get("gender");
   const birthDate = formData.get("birthDate")?.trim();
-
+  console.log("Received birthDate:", birthDate);
   // 3. Name Validation
   if (!firstName || !lastName) {
     throw new Error("نام و نام خانوادگی الزامی هستند.");
