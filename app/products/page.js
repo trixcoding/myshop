@@ -15,26 +15,28 @@ export default async function ProductsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10" dir="rtl">
+    <main className="mx-auto max-w-7xl px-4 py-8" dir="rtl">
       {/* Header */}
-      <div className="mb-8 flex items-end justify-between">
+      <div className="mb-6 flex items-end justify-between">
         <div>
-          <p className="mb-2 text-xs tracking-widest text-gray-400">
+          <p className="mb-1.5 text-[10px] tracking-widest text-gray-400">
             COLLECTION
           </p>
 
-          <h1 className="text-2xl font-semibold text-[#1A1A1A]">محصولات</h1>
+          <h1 className="text-xl font-semibold text-[#1A1A1A]">محصولات</h1>
 
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-1 text-xs text-gray-500">
             {new Intl.NumberFormat("fa-IR").format(products.length)} محصول
           </p>
         </div>
 
-        <span className="text-xs text-gray-400">NEW COLLECTION</span>
+        <span className="text-[10px] tracking-wider text-gray-400">
+          NEW COLLECTION
+        </span>
       </div>
 
       {/* Products */}
-      <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-2 gap-y-10 sm:grid-cols-3 sm:gap-x-1 sm:gap-y-1 lg:grid-cols-4 xl:grid-cols-5">
         {products.map((product) => {
           const image = product.images?.[0];
 
@@ -45,48 +47,42 @@ export default async function ProductsPage() {
               className="group min-w-0"
             >
               {/* Image */}
-              <div className="relative aspect-[3/4] overflow-hidden rounded-sm bg-[#F3F5F4]">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-sm bg-[#F3F5F4]">
                 {image?.url ? (
                   <img
-                    src="1.jpg"
+                    src="/2.jpg"
                     alt={image.alt || product.name}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="h-full w-full object-fit p-2 transition-transform duration-500 group-hover:scale-105"
                   />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-gray-400">
+                  <div className="flex h-full items-center justify-center text-[10px] text-gray-400">
                     بدون تصویر
                   </div>
                 )}
 
                 {/* Fit */}
-                <span className="absolute right-2 top-2 bg-brand-burgundy text-brand-cool-white px-2 py-1 text-[10px]">
+                <span className="absolute right-2 top-2 bg-brand-burgundy px-1.5 py-0.5 text-[9px] text-brand-cool-white">
                   {product.fit}
                 </span>
               </div>
 
               {/* Information */}
-              <div className="pt-3">
-                <p className="mb-1 text-[10px] uppercase tracking-wider text-gray-400">
+              <div className="pt-2">
+                <p className="mb-1 text-left text-[9px] uppercase tracking-wider text-gray-400">
                   {product.brand_name}
                 </p>
 
-                <h2 className="truncate text-sm font-medium text-[#1A1A1A]">
+                <h2 className="truncate text-xs font-medium text-[#1A1A1A]">
                   {product.name}
                 </h2>
 
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-[#1E413C]">
+                <div className="mt-1.5">
+                  <p className="text-xs font-semibold text-[#1E413C]">
                     {formatPrice(product.price)}
-                    <span className="mr-1 text-[10px] font-normal text-gray-500">
+                    <span className="mr-1 text-[9px] font-normal text-gray-500">
                       تومان
                     </span>
                   </p>
-
-                  {product.total_stock > 0 ? (
-                    <span className="text-[10px] text-green-700">موجود</span>
-                  ) : (
-                    <span className="text-[10px] text-red-500">ناموجود</span>
-                  )}
                 </div>
               </div>
             </Link>
