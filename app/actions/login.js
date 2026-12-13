@@ -1,32 +1,37 @@
 "use server";
 
 import { randomInt, randomBytes } from "node:crypto";
+
 import { sql } from "../neon";
-import { redirect } from "next/navigation";
+
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
-const SESSION_DURATION = 30 * 24 * 60 * 60; // 30 days
-const OTP_DURATION = 5 * 60; // 5 minutes
+import { mergeGuestCart } from "@/actions/cart";
 
-// Generate 6-digit OTP
+const SESSION_DURATION = 30 * 24 * 60 * 60;
+const OTP_DURATION = 5 * 60;
+
+// ========================================
+// OTP HELPERS
+// ========================================
+
 function generateOTP() {
   return randomInt(100000, 1000000).toString();
 }
 
-// Validate Iranian mobile number
 function isValidNumber(number) {
   return /^09\d{9}$/.test(number);
 }
 
-// ------------------------------------
+// ========================================
 // SEND OTP
-// ------------------------------------
+// ========================================
 
 export async function sendCodeAction(prevState, formData) {
   const number =
     formData.get("number")?.toString().trim().replace(/\s/g, "") ?? "";
 
-  // 1. Validate number
   if (!isValidNumber(number)) {
     return {
       success: false,
@@ -36,15 +41,18 @@ export async function sendCodeAction(prevState, formData) {
   }
 
   try {
-    // 2. Check active OTP
+    // بررسی کد فعال
     const [active] = await sql`
       SELECT
         EXTRACT(
           EPOCH FROM (expires_at - NOW())
         )::INT AS remaining_seconds
+
       FROM otps
+
       WHERE number = ${number}
         AND expires_at > NOW()
+
       ORDER BY expires_at DESC
       LIMIT 1
     `;
@@ -58,12 +66,12 @@ export async function sendCodeAction(prevState, formData) {
       };
     }
 
-    // 3. Generate OTP
+    // تولید OTP
     const otp = generateOTP();
 
     const expiresAt = new Date(Date.now() + OTP_DURATION * 1000);
 
-    // 4. Save OTP
+    // ذخیره OTP
     await sql`
       INSERT INTO otps (
         number,
@@ -77,12 +85,12 @@ export async function sendCodeAction(prevState, formData) {
       )
     `;
 
-    // 5. Send SMS
+    // ارسال SMS
     if (process.env.NODE_ENV !== "production") {
       console.log("Development OTP:", otp);
     }
 
-    // TODO: Integrate SMS provider here
+    // TODO: SMS Provider
 
     return {
       success: true,
@@ -100,9 +108,9 @@ export async function sendCodeAction(prevState, formData) {
   }
 }
 
-// ------------------------------------
+// ========================================
 // VERIFY OTP
-// ------------------------------------
+// ========================================
 
 export async function verifyCodeAction(prevState, formData) {
   const code = formData.get("code")?.toString().trim() ?? "";
@@ -110,7 +118,7 @@ export async function verifyCodeAction(prevState, formData) {
   const number =
     formData.get("number")?.toString().trim().replace(/\s/g, "") ?? "";
 
-  // 1. Validate inputs
+  // اعتبارسنجی شماره
   if (!isValidNumber(number)) {
     return {
       success: false,
@@ -118,6 +126,7 @@ export async function verifyCodeAction(prevState, formData) {
     };
   }
 
+  // اعتبارسنجی کد
   if (!/^\d{6}$/.test(code)) {
     return {
       success: false,
@@ -125,26 +134,30 @@ export async function verifyCodeAction(prevState, formData) {
     };
   }
 
-  // 2. Generate session token
+  // تولید Session Token
   const token = randomBytes(32).toString("base64url");
 
   const expiresAt = new Date(Date.now() + SESSION_DURATION * 1000);
 
   try {
-    // 3. Verify OTP + Upsert User + Create Session
+    // Verify OTP + Upsert User + Create Session
     const result = await sql`
       WITH verified_otp AS (
         DELETE FROM otps
+
         WHERE id = (
           SELECT id
           FROM otps
+
           WHERE number = ${number}
             AND otp = ${code}
             AND expires_at > NOW()
+
           ORDER BY expires_at DESC
           LIMIT 1
           FOR UPDATE
         )
+
         RETURNING number
       ),
 
@@ -153,12 +166,15 @@ export async function verifyCodeAction(prevState, formData) {
           number,
           login_at
         )
+
         SELECT
           number,
           NOW()
+
         FROM verified_otp
 
         ON CONFLICT (number)
+
         DO UPDATE SET
           login_at = NOW()
 
@@ -171,22 +187,25 @@ export async function verifyCodeAction(prevState, formData) {
           token,
           expires_at
         )
+
         SELECT
           id,
           ${token},
           ${expiresAt}
+
         FROM upserted_user
 
         RETURNING user_id
       )
 
       SELECT u.id AS user_id
+
       FROM upserted_user u
+
       INNER JOIN created_session s
         ON s.user_id = u.id
     `;
 
-    // 4. Check verification result
     const user = result[0];
 
     if (!user) {
@@ -196,7 +215,7 @@ export async function verifyCodeAction(prevState, formData) {
       };
     }
 
-    // 5. Set session cookie
+    // ایجاد Cookie احراز هویت
     const cookieStore = await cookies();
 
     cookieStore.set("userSession", token, {
@@ -207,6 +226,14 @@ export async function verifyCodeAction(prevState, formData) {
       maxAge: SESSION_DURATION,
       expires: expiresAt,
     });
+
+    // ادغام سبد Guest با User
+    try {
+      await mergeGuestCart();
+    } catch (error) {
+      // خطای Merge نباید ورود کاربر را لغو کند
+      console.error("Cart Merge Error:", error);
+    }
   } catch (error) {
     console.error("Verify OTP Error:", error);
 
@@ -216,6 +243,35 @@ export async function verifyCodeAction(prevState, formData) {
     };
   }
 
-  // 6. Redirect
   redirect("/dashboard");
+}
+
+// ========================================
+// LOGOUT
+// ========================================
+
+export async function logoutAction() {
+  const cookieStore = await cookies();
+
+  const token = cookieStore.get("userSession")?.value;
+
+  try {
+    if (token) {
+      await sql`
+        DELETE FROM sessions
+        WHERE token = ${token}
+      `;
+    }
+  } catch (error) {
+    console.error("Logout Error:", error);
+    throw new Error("خطا در خروج از حساب");
+  }
+
+  // حذف Session Cookie
+  cookieStore.delete("userSession");
+
+  // Guest Cart قبلی حذف نمی‌شود.
+  // Guest جدید هنگام اولین درخواست سبد ساخته می‌شود.
+
+  redirect("/");
 }
