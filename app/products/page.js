@@ -6,88 +6,180 @@ const formatPrice = (price) => new Intl.NumberFormat("fa-IR").format(price);
 export default async function ProductsPage() {
   const products = await getProducts();
 
-  if (!products || products.length === 0) {
+  if (!products?.length) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center" dir="rtl">
-        <p className="text-sm text-gray-500">محصولی برای نمایش وجود ندارد.</p>
-      </div>
+      <main
+        dir="rtl"
+        className="flex min-h-[65vh] flex-col items-center justify-center bg-[#F3F5F4] px-5 text-center"
+      >
+        <span className="mb-5 text-4xl font-light tracking-widest text-[#1E413C]">
+          M.
+        </span>
+        <h1 className="text-base font-medium text-[#1A1A1A]">
+          مجموعه‌ای برای نمایش وجود ندارد
+        </h1>
+        <p className="mt-2 text-xs text-gray-500">
+          به‌زودی محصولات جدید به فروشگاه اضافه می‌شوند.
+        </p>
+      </main>
     );
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8" dir="rtl">
-      {/* Header */}
-      <div className="mb-6 flex items-end justify-between">
-        <div>
-          <p className="mb-1.5 text-[10px] tracking-widest text-gray-400">
-            COLLECTION
-          </p>
+    <main dir="rtl" className="min-h-screen bg-[#FAFBFA] text-[#1A1A1A]">
+      <div className="mx-auto max-w-[1440px] px-4 pb-20 pt-7 sm:px-7 sm:pt-12 lg:px-12">
+        {/* Collection Header */}
+        <header className="mb-8 sm:mb-12">
+          <div className="flex items-center justify-between border-b border-[#E9ECEA] pb-5">
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#1E413C]" />
+              <span className="text-[9px] font-medium tracking-[0.25em] text-[#777] sm:text-[10px]">
+                M BRAND / OFFICIAL COLLECTION
+              </span>
+            </div>
 
-          <h1 className="text-xl font-semibold text-[#1A1A1A]">محصولات</h1>
+            <span className="text-[9px] tracking-widest text-[#999]">
+              EST. 2026
+            </span>
+          </div>
 
-          <p className="mt-1 text-xs text-gray-500">
+          <div className="flex items-end justify-between gap-3 pt-7 sm:pt-10">
+            <div>
+              <p className="mb-2 text-[10px] tracking-[0.3em] text-[#8B918E]">
+                DISCOVER OUR STYLE
+              </p>
+
+              <h1 className="text-2xl font-medium tracking-tight sm:text-4xl">
+                کالکشن محصولات
+              </h1>
+
+              <p className="mt-2 text-[11px] leading-6 text-[#888E8B] sm:text-xs">
+                انتخابی از استایل‌های متمایز، برای سلیقه‌های خاص.
+              </p>
+            </div>
+
+            <div className="shrink-0 text-left">
+              <span className="block text-2xl font-light tracking-tight sm:text-3xl">
+                {String(products.length).padStart(2, "0")}
+              </span>
+              <span className="mt-1 block text-[9px] tracking-widest text-[#999]">
+                PRODUCTS
+              </span>
+            </div>
+          </div>
+        </header>
+
+        {/* Collection Divider */}
+        <div className="mb-5 flex items-center justify-between border-y border-[#E9ECEA] py-3">
+          <span className="text-[9px] tracking-[0.2em] text-[#777]">
+            THE COLLECTION
+          </span>
+
+          <span className="text-[9px] text-[#999]">
             {new Intl.NumberFormat("fa-IR").format(products.length)} محصول
-          </p>
+          </span>
         </div>
 
-        <span className="text-[10px] tracking-wider text-gray-400">
-          NEW COLLECTION
-        </span>
-      </div>
+        {/* Product Grid */}
+        <section
+          aria-label="محصولات فروشگاه"
+          className="grid grid-cols-2 gap-x-3 gap-y-9 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-12 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-14 xl:grid-cols-5"
+        >
+          {products.map((product, index) => {
+            const image = product.images?.[0];
 
-      {/* Products */}
-      <div className="grid grid-cols-2 gap-x-2 gap-y-10 sm:grid-cols-3 sm:gap-x-1 sm:gap-y-1 lg:grid-cols-4 xl:grid-cols-5">
-        {products.map((product) => {
-          const image = product.images?.[0];
+            return (
+              <Link
+                key={product.id}
+                href={`/products/${product.slug}`}
+                className="group min-w-0 outline-none"
+              >
+                {/* Product Image */}
+                <div className="relative aspect-[3/4] overflow-hidden bg-[#F0F2F0]">
+                  {image?.url ? (
+                    <img
+                      src="/4.jpg"
+                      alt={image.alt || product.name}
+                      loading={index < 4 ? "eager" : "lazy"}
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+                    />
+                  ) : (
+                    <div className="flex h-full flex-col items-center justify-center gap-2 text-[#A0A5A2]">
+                      <span className="text-3xl font-light">M.</span>
+                      <span className="text-[9px] tracking-widest">
+                        NO IMAGE
+                      </span>
+                    </div>
+                  )}
 
-          return (
-            <Link
-              key={product.id}
-              href={`/products/${product.slug}`}
-              className="group min-w-0"
-            >
-              {/* Image */}
-              <div className="relative aspect-[4/3] overflow-hidden rounded-sm bg-[#F3F5F4]">
-                {image?.url ? (
-                  <img
-                    src="/2.jpg"
-                    alt={image.alt || product.name}
-                    className="h-full w-full object-fit p-2 transition-transform duration-500 group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-[10px] text-gray-400">
-                    بدون تصویر
-                  </div>
-                )}
-
-                {/* Fit */}
-                <span className="absolute right-2 top-2 bg-brand-burgundy px-1.5 py-0.5 text-[9px] text-brand-cool-white">
-                  {product.fit}
-                </span>
-              </div>
-
-              {/* Information */}
-              <div className="pt-2">
-                <p className="mb-1 text-left text-[9px] uppercase tracking-wider text-gray-400">
-                  {product.brand_name}
-                </p>
-
-                <h2 className="truncate text-xs font-medium text-[#1A1A1A]">
-                  {product.name}
-                </h2>
-
-                <div className="mt-1.5">
-                  <p className="text-xs font-semibold text-[#1E413C]">
-                    {formatPrice(product.price)}
-                    <span className="mr-1 text-[9px] font-normal text-gray-500">
-                      تومان
+                  {/* Product Fit */}
+                  {product.fit && (
+                    <span className="absolute right-2.5 top-2.5 bg-[#1E413C] px-2.5 py-1 text-[9px] tracking-wide text-white sm:right-3 sm:top-3 sm:text-[10px]">
+                      {product.fit}
                     </span>
-                  </p>
+                  )}
+
+                  {/* Product Number */}
+                  <span className="absolute bottom-2.5 left-2.5 text-[9px] font-light tracking-widest text-white drop-shadow-md">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+
+                  {/* Hover Overlay */}
+                  <div className="absolute inset-x-0 bottom-0 hidden translate-y-full bg-[#1E413C]/95 px-3 py-3 text-center text-[10px] text-white transition-transform duration-300 group-hover:translate-y-0 sm:block">
+                    مشاهده محصول
+                  </div>
                 </div>
-              </div>
-            </Link>
-          );
-        })}
+
+                {/* Product Information */}
+                <div className="pt-3 sm:pt-4">
+                  {/* Brand */}
+                  <p className="mb-1.5 text-left text-[9px] font-medium tracking-[0.16em] text-[#999E9B] sm:text-[10px]">
+                    {product.brand_name}
+                  </p>
+
+                  {/* Name */}
+                  <h2 className="truncate text-[11px] font-medium leading-6 text-[#202421] sm:text-[13px]">
+                    {product.name}
+                  </h2>
+
+                  {/* Price */}
+                  <div className="mt-2 flex items-center justify-between gap-1 border-t border-[#E9ECEA] pt-2.5">
+                    <p className="whitespace-nowrap text-[11px] font-semibold text-[#1E413C] sm:text-xs">
+                      {formatPrice(product.price)}
+                      <span className="mr-1 text-[9px] font-normal text-[#858A87]">
+                        تومان
+                      </span>
+                    </p>
+
+                    <span
+                      aria-hidden="true"
+                      className="text-sm text-[#A1A6A3] transition-transform duration-300 group-hover:-translate-x-1 group-hover:text-[#1E413C]"
+                    >
+                      ←
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
+        </section>
+
+        {/* Footer */}
+        <footer className="mt-16 border-t border-[#E9ECEA] pt-6 sm:mt-24">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xl font-light tracking-[0.25em] text-[#1E413C]">
+                M BRAND
+              </p>
+              <p className="mt-1 text-[8px] tracking-[0.22em] text-[#999]">
+                BEYOND THE ORDINARY
+              </p>
+            </div>
+
+            <p className="text-[9px] text-[#999]">END OF COLLECTION</p>
+          </div>
+        </footer>
       </div>
     </main>
   );
