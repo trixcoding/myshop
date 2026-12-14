@@ -8,7 +8,6 @@ import { sql } from "../neon";
 import { getCurrent } from "@/auth/auth";
 
 const GUEST_COOKIE = "guestCart";
-
 const GUEST_DURATION = 30 * 24 * 60 * 60;
 
 // ========================================
@@ -69,14 +68,12 @@ async function getOrCreateGuestCart() {
 
   let token = cookieStore.get(GUEST_COOKIE)?.value;
 
-  // ایجاد Token جدید
   if (!isValidGuestToken(token)) {
     token = randomBytes(32).toString("base64url");
   }
 
   const tokenHash = hashToken(token);
 
-  // ایجاد سبد Guest
   await sql`
     INSERT INTO carts (
       guest_token_hash,
@@ -107,7 +104,6 @@ async function getOrCreateGuestCart() {
     throw new Error("Guest cart not found");
   }
 
-  // ذخیره Token در Cookie
   cookieStore.set(GUEST_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -134,10 +130,6 @@ async function mergeGuestCartInternal(userId) {
 
   const tokenHash = hashToken(token);
 
-  // دریافت سبد کاربر
-  const userCartId = await getOrCreateUserCart(userId);
-
-  // دریافت سبد Guest
   const [guestCart] = await sql`
     SELECT id
     FROM carts
@@ -151,9 +143,10 @@ async function mergeGuestCartInternal(userId) {
     return false;
   }
 
-  // ادغام اتمیک
+  const userCartId = await getOrCreateUserCart(userId);
+
   await sql.transaction([
-    // قفل سبد Guest و User
+    // Lock both carts
     sql`
       SELECT id
       FROM carts
@@ -165,7 +158,7 @@ async function mergeGuestCartInternal(userId) {
       FOR UPDATE
     `,
 
-    // انتقال و ادغام محصولات
+    // Transfer and merge cart items
     sql`
       INSERT INTO cart_items (
         cart_id,
@@ -213,13 +206,13 @@ async function mergeGuestCartInternal(userId) {
         )
     `,
 
-    // حذف محصولات Guest
+    // Delete guest items
     sql`
       DELETE FROM cart_items
       WHERE cart_id = ${guestCart.id}
     `,
 
-    // غیرفعال کردن Guest Cart
+    // Mark guest cart as merged
     sql`
       UPDATE carts
       SET
@@ -231,7 +224,7 @@ async function mergeGuestCartInternal(userId) {
         AND status = 'active'
     `,
 
-    // به‌روزرسانی User Cart
+    // Update user cart timestamp
     sql`
       UPDATE carts
       SET updated_at = NOW()
@@ -240,7 +233,7 @@ async function mergeGuestCartInternal(userId) {
     `,
   ]);
 
-  // پاک کردن Cookie بعد از موفقیت
+  // Delete guest cookie after successful merge
   cookieStore.delete(GUEST_COOKIE);
 
   return true;
@@ -248,13 +241,13 @@ async function mergeGuestCartInternal(userId) {
 
 // ========================================
 // GET CURRENT CART ID
+// Used only in Server Actions
 // ========================================
 
 async function getCurrentCartId() {
   const user = await getCurrent();
 
   if (user) {
-    // تلاش برای Merge در صورت وجود Guest Cookie
     await mergeGuestCartInternal(user.id);
 
     return getOrCreateUserCart(user.id);
@@ -320,7 +313,6 @@ export async function addToCart(
 
   const cartId = await getCurrentCartId();
 
-  // ثبت اتمیک محصول
   const [item] = await sql`
     WITH locked_cart AS (
       SELECT id
@@ -394,10 +386,51 @@ export async function addToCart(
 
 // ========================================
 // PUBLIC: GET CART
+// Read-only: safe for Server Components
 // ========================================
 
 export async function getUserCart() {
-  const cartId = await getCurrentCartId();
+  const user = await getCurrent();
+
+  let cartId = null;
+
+  if (user) {
+    // Read user's active cart without creating one
+    const [cart] = await sql`
+      SELECT id
+      FROM carts
+      WHERE user_id = ${user.id}
+        AND status = 'active'
+      LIMIT 1
+    `;
+
+    cartId = cart?.id ?? null;
+  } else {
+    // Read guest cookie without modifying it
+    const cookieStore = await cookies();
+    const token = cookieStore.get(GUEST_COOKIE)?.value;
+
+    if (!isValidGuestToken(token)) {
+      return [];
+    }
+
+    const tokenHash = hashToken(token);
+
+    const [cart] = await sql`
+      SELECT id
+      FROM carts
+      WHERE guest_token_hash = ${tokenHash}
+        AND user_id IS NULL
+        AND status = 'active'
+      LIMIT 1
+    `;
+
+    cartId = cart?.id ?? null;
+  }
+
+  if (!cartId) {
+    return [];
+  }
 
   const items = await sql`
     SELECT
@@ -413,7 +446,9 @@ export async function getUserCart() {
       p.description,
       p.price,
 
-      pv.stock
+      COALESCE(images.images, '[]'::json) AS images,
+
+      COALESCE(pv.stock, 0) AS stock
 
     FROM cart_items ci
 
@@ -425,10 +460,28 @@ export async function getUserCart() {
       AND pv.size = ci.size
       AND pv.color = ci.color
 
+    LEFT JOIN LATERAL (
+      SELECT
+        json_agg(
+          json_build_object(
+            'id', pi.id,
+            'url', pi.url,
+            'alt', pi.alt
+          )
+          ORDER BY pi.id ASC
+        ) AS images
+
+      FROM product_images pi
+      WHERE pi.product_id = p.id
+
+    ) images ON true
+
     WHERE ci.cart_id = ${cartId}
 
     ORDER BY ci.created_at DESC
   `;
+
+  return items;
 
   return items;
 }

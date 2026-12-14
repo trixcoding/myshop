@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 
 import persian from "react-date-object/calendars/persian";
@@ -14,8 +14,12 @@ import {
   Mars,
   Venus,
   CalendarDays,
+  CheckCircle2,
+  AlertCircle,
+  X,
 } from "lucide-react";
 
+import { toast } from "sonner";
 import { setFullName } from "@/auth/auth";
 
 const DatePicker = dynamic(() => import("react-multi-date-picker"), {
@@ -25,11 +29,78 @@ const DatePicker = dynamic(() => import("react-multi-date-picker"), {
   ),
 });
 
+const initialState = {
+  status: "idle",
+  message: "",
+};
+
+// Branded Notification
+function showNotification(status, message) {
+  toast.custom(
+    (id) => {
+      const isSuccess = status === "success";
+
+      return (
+        <div
+          dir="rtl"
+          className="flex w-[calc(100vw-32px)] items-start gap-3 rounded-xl border border-[#E9ECEA] bg-white p-4 shadow-2xl shadow-black/10 sm:w-[390px]"
+        >
+          <div
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
+              isSuccess ? "bg-brand-green/10" : "bg-brand-burgundy/10"
+            }`}
+          >
+            {isSuccess ? (
+              <CheckCircle2 size={22} className="text-brand-green" />
+            ) : (
+              <AlertCircle size={22} className="text-brand-burgundy" />
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-[#1A1A1A]">
+                {isSuccess ? "اطلاعات شما ثبت شد" : "ثبت اطلاعات ناموفق بود"}
+              </h3>
+
+              <button
+                type="button"
+                onClick={() => toast.dismiss(id)}
+                aria-label="بستن اعلان"
+                className="rounded-full p-1 text-gray-400 transition hover:bg-gray-100"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <p className="mt-1.5 text-xs leading-6 text-gray-500">{message}</p>
+          </div>
+        </div>
+      );
+    },
+    {
+      duration: 4500,
+    },
+  );
+}
+
 export default function UserNameForm() {
   const [birthDate, setBirthDate] = useState("");
   const [selectedDate, setSelectedDate] = useState(null);
 
-  // Convert Persian date to Gregorian before submitting
+  const [state, formAction, isPending] = useActionState(
+    setFullName,
+    initialState,
+  );
+
+  // Show notification after Server Action response
+  useEffect(() => {
+    if (state.status === "success" || state.status === "error") {
+      showNotification(state.status, state.message);
+    }
+  }, [state]);
+
+  // Convert Persian date to Gregorian
   function handleBirthDateChange(date) {
     if (!date) {
       setSelectedDate(null);
@@ -49,10 +120,10 @@ export default function UserNameForm() {
 
   return (
     <div className="mt-5 w-full">
-      <div className="w-full max-w-xl rounded-2xl border border-[var(--brand-green)]/15 bg-white p-4 sm:p-5">
+      <div className="w-full max-w-xl rounded-2xl border border-brand-green/15 bg-white p-4 sm:p-5">
         {/* Header */}
         <div className="mb-5 flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-green)]/10 text-[var(--brand-green)]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-green/10 text-brand-green">
             <UserRound size={19} strokeWidth={1.6} />
           </div>
 
@@ -73,7 +144,7 @@ export default function UserNameForm() {
         </div>
 
         {/* Form */}
-        <form action={setFullName}>
+        <form action={formAction}>
           {/* Name */}
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
@@ -91,7 +162,8 @@ export default function UserNameForm() {
                 required
                 maxLength={50}
                 autoComplete="given-name"
-                className="w-full rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-cool-white)] px-3 py-3 text-sm text-[var(--brand-black)] outline-none transition focus:border-[var(--brand-green)] focus:bg-white"
+                disabled={isPending}
+                className="w-full rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-cool-white)] px-3 py-3 text-sm text-[var(--brand-black)] outline-none transition focus:border-brand-green focus:bg-white disabled:opacity-60"
               />
             </div>
 
@@ -110,7 +182,8 @@ export default function UserNameForm() {
                 required
                 maxLength={50}
                 autoComplete="family-name"
-                className="w-full rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-cool-white)] px-3 py-3 text-sm text-[var(--brand-black)] outline-none transition focus:border-[var(--brand-green)] focus:bg-white"
+                disabled={isPending}
+                className="w-full rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-cool-white)] px-3 py-3 text-sm text-[var(--brand-black)] outline-none transition focus:border-brand-green focus:bg-white disabled:opacity-60"
               />
             </div>
           </div>
@@ -122,33 +195,33 @@ export default function UserNameForm() {
             </label>
 
             <div className="grid grid-cols-2 gap-3">
-              {/* Male */}
               <label className="cursor-pointer">
                 <input
                   type="radio"
                   name="gender"
                   value="male"
                   required
+                  disabled={isPending}
                   className="peer sr-only"
                 />
 
-                <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-cool-white)] py-3 text-sm text-gray-500 transition hover:border-[var(--brand-green)]/40 peer-checked:border-[var(--brand-green)] peer-checked:bg-[var(--brand-green)]/5 peer-checked:text-[var(--brand-green)]">
+                <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-cool-white)] py-3 text-sm text-gray-500 transition hover:border-brand-green/40 peer-checked:border-brand-green peer-checked:bg-brand-green/5 peer-checked:text-brand-green">
                   <Mars size={18} />
                   <span className="font-semibold">مرد</span>
                 </div>
               </label>
 
-              {/* Female */}
               <label className="cursor-pointer">
                 <input
                   type="radio"
                   name="gender"
                   value="female"
                   required
+                  disabled={isPending}
                   className="peer sr-only"
                 />
 
-                <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-cool-white)] py-3 text-sm text-gray-500 transition hover:border-[var(--brand-green)]/40 peer-checked:border-[var(--brand-green)] peer-checked:bg-[var(--brand-green)]/5 peer-checked:text-[var(--brand-green)]">
+                <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-cool-white)] py-3 text-sm text-gray-500 transition hover:border-brand-green/40 peer-checked:border-brand-green peer-checked:bg-brand-green/5 peer-checked:text-brand-green">
                   <Venus size={18} />
                   <span className="font-semibold">زن</span>
                 </div>
@@ -174,8 +247,9 @@ export default function UserNameForm() {
                 calendarPosition="bottom-right"
                 format="YYYY/MM/DD"
                 maxDate={new Date()}
+                disabled={isPending}
                 placeholder="روز، ماه و سال تولد خود را انتخاب کنید"
-                inputClass="w-full rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-cool-white)] py-3 pr-10 pl-3 text-sm text-[var(--brand-black)] outline-none transition focus:border-[var(--brand-green)] focus:bg-white"
+                inputClass="w-full rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-cool-white)] py-3 pr-10 pl-3 text-sm text-[var(--brand-black)] outline-none transition focus:border-brand-green focus:bg-white"
                 containerClassName="w-full"
                 id="birthDatePicker"
               />
@@ -197,12 +271,29 @@ export default function UserNameForm() {
           {/* Submit */}
           <button
             type="submit"
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-green)] px-5 py-3 text-xs font-bold text-white transition duration-300 hover:bg-[var(--brand-green-hover)] sm:w-auto"
+            disabled={isPending}
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-green px-5 py-3 text-xs font-bold text-white transition duration-300 hover:bg-brand-green/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           >
-            ثبت اطلاعات
-            <ArrowLeft size={15} />
+            {isPending ? (
+              <>
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                در حال ثبت اطلاعات...
+              </>
+            ) : (
+              <>
+                ثبت اطلاعات
+                <ArrowLeft size={15} />
+              </>
+            )}
           </button>
         </form>
+
+        {/* Brand Footer */}
+        <div className="mt-5 border-t border-[#E9ECEA] pt-3 text-center">
+          <span className="text-[9px] font-semibold tracking-[0.3em] text-brand-green/70">
+            M BRAND
+          </span>
+        </div>
       </div>
     </div>
   );

@@ -1,11 +1,14 @@
 import { getCurrent, getAddresses, deleteAddresses } from "@/auth/auth";
 import { redirect } from "next/navigation";
 import { getDaysUntilBirthday } from "@/lib/birth";
+import { logoutAction } from "@/actions/login";
+
 import {
   ShoppingBag,
   Heart,
   UserRound,
   Package,
+  LogOut,
   ArrowLeft,
   Clock,
   Settings,
@@ -26,7 +29,7 @@ import {
 
 import AddAddressModal from "./AddressModal";
 import UserNameForm from "./UserNameForm";
-
+import Link from "next/link";
 const menus = [
   {
     title: "سفارش‌ها و پرداخت‌ها",
@@ -77,13 +80,27 @@ export default async function DashboardPage() {
             <h1 className="mt-2 text-2xl font-bold sm:text-3xl">داشبورد من</h1>
           </div>
 
-          <a
-            href="/shop"
-            className="inline-flex items-center gap-2 self-start rounded-xl border border-[var(--brand-stone-gray)] bg-[var(--brand-card-white)] px-4 py-3 text-sm transition hover:border-[var(--brand-green)] hover:text-[var(--brand-green)]"
-          >
-            بازگشت به فروشگاه
-            <ArrowLeft size={17} />
-          </a>
+          <div className="flex items-center gap-2">
+            {/* Back to Shop */}
+            <a
+              href="/shop"
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand-stone-gray)] bg-[var(--brand-card-white)] px-4 py-3 text-sm transition hover:border-[var(--brand-green)] hover:text-[var(--brand-green)]"
+            >
+              بازگشت به فروشگاه
+              <ArrowLeft size={17} />
+            </a>
+
+            {/* Logout */}
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-3 text-sm font-medium text-red-600 transition hover:border-red-300 hover:bg-red-50"
+              >
+                <LogOut size={17} />
+                خروج از حساب
+              </button>
+            </form>
+          </div>
         </header>
 
         {/* Welcome Banner */}
@@ -113,7 +130,7 @@ export default async function DashboardPage() {
               </p>
             </div>
 
-            <a
+            <Link
               href="/cart"
               className="group flex shrink-0 items-center justify-between gap-5 rounded-2xl bg-[var(--brand-warm-cream)] px-5 py-4 text-[var(--brand-green)] shadow-lg transition duration-300 hover:-translate-y-1 hover:bg-white"
             >
@@ -135,7 +152,7 @@ export default async function DashboardPage() {
                 size={19}
                 className="transition group-hover:-translate-x-1"
               />
-            </a>
+            </Link>
           </div>
         </section>
 
@@ -220,9 +237,9 @@ export default async function DashboardPage() {
                       {(() => {
                         const days = getDaysUntilBirthday(user.birth);
 
-                        console.log("Birthday result:", days);
-
-                        if (days === null) return "خطا در محاسبه تاریخ تولد";
+                        if (days === null) {
+                          return "خطا در محاسبه تاریخ تولد";
+                        }
 
                         return days === 0
                           ? "تولدت مبارک! 🎂"

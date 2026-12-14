@@ -140,88 +140,128 @@ export async function addAddresses(prevState, formData) {
     };
   }
 }
-export async function setFullName(formData) {
-  // 1. Authentication
-  const user = await getCurrent();
+export async function setFullName(prevState, formData) {
+  try {
+    // 1. Authentication
+    const user = await getCurrent();
 
-  if (!user) {
-    throw new Error("ابتدا وارد حساب کاربری شوید.");
+    if (!user) {
+      return {
+        status: "error",
+        message: "ابتدا وارد حساب کاربری شوید.",
+      };
+    }
+
+    // 2. Get FormData
+    const firstName = formData.get("userFirst")?.trim();
+    const lastName = formData.get("userLast")?.trim();
+    const sex = formData.get("gender");
+    const birthDate = formData.get("birthDate")?.trim();
+
+    // 3. Name Validation
+    if (!firstName || !lastName) {
+      return {
+        status: "error",
+        message: "نام و نام خانوادگی الزامی هستند.",
+      };
+    }
+
+    if (
+      typeof firstName !== "string" ||
+      typeof lastName !== "string" ||
+      firstName.length > 50 ||
+      lastName.length > 50
+    ) {
+      return {
+        status: "error",
+        message: "نام و نام خانوادگی باید حداکثر ۵۰ کاراکتر باشند.",
+      };
+    }
+
+    // 4. Gender Validation
+    if (!["male", "female"].includes(sex)) {
+      return {
+        status: "error",
+        message: "جنسیت انتخاب‌شده معتبر نیست.",
+      };
+    }
+
+    // 5. Birth Date Validation
+    if (typeof birthDate !== "string" || !birthDate) {
+      return {
+        status: "error",
+        message: "تاریخ تولد الزامی است.",
+      };
+    }
+
+    const match = birthDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+    if (!match) {
+      return {
+        status: "error",
+        message: "فرمت تاریخ تولد معتبر نیست.",
+      };
+    }
+
+    const [, year, month, day] = match;
+
+    const parsedDate = new Date(
+      Date.UTC(Number(year), Number(month) - 1, Number(day)),
+    );
+
+    const isValidDate =
+      parsedDate.getUTCFullYear() === Number(year) &&
+      parsedDate.getUTCMonth() === Number(month) - 1 &&
+      parsedDate.getUTCDate() === Number(day);
+
+    const today = new Date();
+    const todayUTC = Date.UTC(
+      today.getUTCFullYear(),
+      today.getUTCMonth(),
+      today.getUTCDate(),
+    );
+
+    if (!isValidDate || parsedDate.getTime() > todayUTC) {
+      return {
+        status: "error",
+        message: "تاریخ تولد معتبر نیست.",
+      };
+    }
+
+    // 6. Combine Names
+    const fullName = `${firstName} ${lastName}`;
+
+    // 7. Update Database
+    const result = await sql`
+      UPDATE users
+      SET
+        name = ${fullName},
+        sex = ${sex},
+        birth = ${birthDate}::date
+      WHERE id = ${user.id}
+      RETURNING id, name, sex, birth
+    `;
+
+    if (result.length === 0) {
+      return {
+        status: "error",
+        message: "کاربر موردنظر پیدا نشد.",
+      };
+    }
+
+    // 8. Revalidate
+    revalidatePath("/dashboard");
+
+    return {
+      status: "success",
+      message: "اطلاعات شخصی با موفقیت ثبت شد.",
+    };
+  } catch (error) {
+    console.error("setFullName error:", error);
+
+    return {
+      status: "error",
+      message: "خطایی هنگام ثبت اطلاعات رخ داد. لطفاً دوباره تلاش کنید.",
+    };
   }
-
-  // 2. Get FormData
-  const firstName = formData.get("userFirst")?.trim();
-  const lastName = formData.get("userLast")?.trim();
-  const sex = formData.get("gender");
-  const birthDate = formData.get("birthDate")?.trim();
-  console.log("Received birthDate:", birthDate);
-  // 3. Name Validation
-  if (!firstName || !lastName) {
-    throw new Error("نام و نام خانوادگی الزامی هستند.");
-  }
-
-  if (firstName.length > 50 || lastName.length > 50) {
-    throw new Error("نام و نام خانوادگی نباید بیشتر از ۵۰ کاراکتر باشند.");
-  }
-
-  // 4. Gender Validation
-  if (!["male", "female"].includes(sex)) {
-    throw new Error("جنسیت انتخاب‌شده معتبر نیست.");
-  }
-
-  // 5. Birth Date Validation
-  if (typeof birthDate !== "string" || !birthDate) {
-    throw new Error("تاریخ تولد الزامی است.");
-  }
-
-  const birthDateRegex = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-  const match = birthDate.match(birthDateRegex);
-
-  if (!match) {
-    throw new Error("فرمت تاریخ تولد معتبر نیست.");
-  }
-
-  const [, year, month, day] = match;
-
-  const parsedDate = new Date(
-    Date.UTC(Number(year), Number(month) - 1, Number(day)),
-  );
-
-  const isValidDate =
-    parsedDate.getUTCFullYear() === Number(year) &&
-    parsedDate.getUTCMonth() === Number(month) - 1 &&
-    parsedDate.getUTCDate() === Number(day);
-
-  if (
-    !isValidDate ||
-    parsedDate > new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z")
-  ) {
-    throw new Error("تاریخ تولد معتبر نیست.");
-  }
-
-  // 6. Combine Names
-  const fullName = `${firstName} ${lastName}`;
-
-  // 7. Update Database
-  const result = await sql`
-    UPDATE users
-    SET
-      name = ${fullName},
-      sex = ${sex},
-      birth = ${birthDate}::date
-    WHERE id = ${user.id}
-    RETURNING id, name, sex, birth
-  `;
-
-  if (result.length === 0) {
-    throw new Error("کاربر موردنظر پیدا نشد.");
-  }
-
-  // 8. Revalidate
-  revalidatePath("/dashboard");
-
-  return {
-    success: true,
-    message: "اطلاعات شخصی با موفقیت ثبت شد.",
-  };
 }

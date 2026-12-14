@@ -20,16 +20,85 @@ import {
 import { updateCartItem, removeCartItem } from "@/actions/cart";
 
 // ------------------------------------
+// CONSTANTS
+// ------------------------------------
+
+const SHIPPING_THRESHOLD = 2500000;
+const SHIPPING_PRICE = 65000;
+const FALLBACK_IMAGE = "/1.jpg";
+const MAX_QUANTITY = 99;
+
+// ------------------------------------
 // HELPERS
 // ------------------------------------
 
 const formatPrice = (price) =>
   new Intl.NumberFormat("fa-IR").format(Number(price) || 0);
 
-const SHIPPING_THRESHOLD = 2500000;
-const SHIPPING_PRICE = 65000;
+function getProductImage(images) {
+  let parsedImages = images;
 
-const fallbackImages = ["/1.jpg", "/2.jpg", "/3.jpg", "/4.jpg"];
+  if (typeof parsedImages === "string") {
+    try {
+      parsedImages = JSON.parse(parsedImages);
+    } catch {
+      return FALLBACK_IMAGE;
+    }
+  }
+
+  if (!Array.isArray(parsedImages)) {
+    return FALLBACK_IMAGE;
+  }
+
+  const image = parsedImages.find(
+    (item) => typeof item?.url === "string" && item.url.trim(),
+  );
+
+  if (!image) {
+    return FALLBACK_IMAGE;
+  }
+
+  const url = image.url.trim();
+
+  // اعتبارسنجی URL
+  if (url.startsWith("/")) {
+    return url;
+  }
+
+  try {
+    const parsedUrl = new URL(url);
+
+    if (parsedUrl.protocol === "https:" || parsedUrl.protocol === "http:") {
+      return url;
+    }
+  } catch {
+    return FALLBACK_IMAGE;
+  }
+
+  return FALLBACK_IMAGE;
+}
+
+function getProductAlt(images, fallback) {
+  let parsedImages = images;
+
+  if (typeof parsedImages === "string") {
+    try {
+      parsedImages = JSON.parse(parsedImages);
+    } catch {
+      return fallback;
+    }
+  }
+
+  if (!Array.isArray(parsedImages)) {
+    return fallback;
+  }
+
+  const image = parsedImages.find(
+    (item) => typeof item?.url === "string" && item.url.trim(),
+  );
+
+  return image?.alt || fallback;
+}
 
 // ------------------------------------
 // COMPONENT
@@ -44,7 +113,7 @@ export default function CartClient({ initialCart = [] }) {
 
   const [isPending, startTransition] = useTransition();
 
-  // موجودی سکه (فعلاً آزمایشی)
+  // موجودی سکه (آزمایشی)
   const coinBalance = 105;
 
   // ------------------------------------
@@ -53,13 +122,13 @@ export default function CartClient({ initialCart = [] }) {
 
   const subtotal = useMemo(() => {
     return cart.reduce(
-      (total, item) => total + Number(item.price) * item.quantity,
+      (total, item) => total + Number(item.price) * Number(item.quantity),
       0,
     );
   }, [cart]);
 
   const totalItems = useMemo(() => {
-    return cart.reduce((total, item) => total + item.quantity, 0);
+    return cart.reduce((total, item) => total + Number(item.quantity), 0);
   }, [cart]);
 
   const shipping =
@@ -72,15 +141,25 @@ export default function CartClient({ initialCart = [] }) {
   // ------------------------------------
 
   function changeQuantity(item, amount) {
-    const quantity = item.quantity + amount;
+    if (isPending) return;
 
+    const quantity = Number(item.quantity) + amount;
     const stock = Number(item.stock);
 
-    if (quantity < 1 || quantity > 99) {
+    if (
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > MAX_QUANTITY
+    ) {
       return;
     }
 
-    if (Number.isFinite(stock) && quantity > stock) {
+    if (!Number.isFinite(stock) || stock < 1) {
+      setError("این ترکیب محصول در حال حاضر موجود نیست.");
+      return;
+    }
+
+    if (quantity > stock) {
       setError(`حداکثر موجودی این ترکیب ${formatPrice(stock)} عدد است.`);
       return;
     }
@@ -104,7 +183,7 @@ export default function CartClient({ initialCart = [] }) {
           ),
         );
       } catch (err) {
-        setError(err.message || "خطا در تغییر تعداد محصول");
+        setError(err?.message || "خطا در تغییر تعداد محصول");
       } finally {
         setPendingId(null);
       }
@@ -116,6 +195,8 @@ export default function CartClient({ initialCart = [] }) {
   // ------------------------------------
 
   function deleteItem(itemId) {
+    if (isPending) return;
+
     setError("");
     setCheckoutMessage(false);
     setPendingId(itemId);
@@ -126,7 +207,7 @@ export default function CartClient({ initialCart = [] }) {
 
         setCart((current) => current.filter((item) => item.id !== itemId));
       } catch (err) {
-        setError(err.message || "خطا در حذف محصول");
+        setError(err?.message || "خطا در حذف محصول");
       } finally {
         setPendingId(null);
       }
@@ -232,6 +313,7 @@ export default function CartClient({ initialCart = [] }) {
             className="mb-4 flex items-center gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-600"
           >
             <AlertCircle size={17} className="shrink-0" />
+
             <span>{error}</span>
           </div>
         )}
@@ -256,16 +338,20 @@ export default function CartClient({ initialCart = [] }) {
               {/* PRODUCTS LIST */}
 
               <div className="divide-y divide-[var(--brand-light-gray)]">
-                {cart.map((item, index) => {
+                {cart.map((item) => {
                   const stock = Number(item.stock);
 
                   const maxQuantity = Number.isFinite(stock)
-                    ? Math.min(99, stock)
-                    : 99;
+                    ? Math.min(MAX_QUANTITY, stock)
+                    : 0;
 
                   const isItemPending = pendingId === item.id;
 
-                  const isOutOfStock = stock <= 0;
+                  const isOutOfStock = !Number.isFinite(stock) || stock <= 0;
+
+                  const imageUrl = getProductImage(item.images);
+
+                  const imageAlt = getProductAlt(item.images, item.name);
 
                   return (
                     <article
@@ -281,8 +367,13 @@ export default function CartClient({ initialCart = [] }) {
                         className="h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-[var(--brand-cool-white)] sm:h-32 sm:w-28"
                       >
                         <img
-                          src={fallbackImages[index % fallbackImages.length]}
-                          alt={item.name}
+                          src={imageUrl}
+                          alt={imageAlt}
+                          loading="lazy"
+                          onError={(event) => {
+                            event.currentTarget.onerror = null;
+                            event.currentTarget.src = FALLBACK_IMAGE;
+                          }}
                           className="h-full w-full object-cover"
                         />
                       </Link>
@@ -350,7 +441,9 @@ export default function CartClient({ initialCart = [] }) {
                             <button
                               type="button"
                               disabled={
-                                isPending || item.quantity >= maxQuantity
+                                isPending ||
+                                isOutOfStock ||
+                                item.quantity >= maxQuantity
                               }
                               onClick={() => changeQuantity(item, 1)}
                               aria-label="افزایش تعداد"
@@ -378,7 +471,9 @@ export default function CartClient({ initialCart = [] }) {
 
                           <div className="text-left">
                             <p className="text-sm font-bold tabular-nums text-[var(--brand-green)]">
-                              {formatPrice(Number(item.price) * item.quantity)}
+                              {formatPrice(
+                                Number(item.price) * Number(item.quantity),
+                              )}
                             </p>
 
                             <span className="text-[10px] text-gray-400">
@@ -506,6 +601,7 @@ export default function CartClient({ initialCart = [] }) {
 
             <div className="flex flex-col gap-3">
               {/* AUTHENTICITY */}
+
               <div className="group flex items-center gap-3 rounded-2xl border border-[var(--brand-light-gray)] bg-[var(--brand-card-white)] p-4 transition-all duration-300 hover:border-[var(--brand-green)]/30">
                 <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-cool-white)] text-[var(--brand-green)] transition-colors duration-300 group-hover:bg-[var(--brand-green)] group-hover:text-white">
                   <BadgeCheck size={21} strokeWidth={1.6} />
@@ -515,6 +611,7 @@ export default function CartClient({ initialCart = [] }) {
                   <p className="text-xs font-bold text-[var(--brand-black)]">
                     استایل منتخب از سراسر جهان
                   </p>
+
                   <p className="mt-1 text-[11px] leading-5 text-gray-500">
                     مجموعه‌ای از پوشاک وارداتی و انتخاب‌شده از برندهای
                     بین‌المللی
@@ -523,6 +620,7 @@ export default function CartClient({ initialCart = [] }) {
               </div>
 
               {/* QUALITY */}
+
               <div className="group flex items-center gap-3 rounded-2xl border border-[var(--brand-light-gray)] bg-[var(--brand-card-white)] p-4 transition-all duration-300 hover:border-[var(--brand-green)]/30">
                 <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-cool-white)] text-[var(--brand-green)] transition-colors duration-300 group-hover:bg-[var(--brand-green)] group-hover:text-white">
                   <Gem size={21} strokeWidth={1.6} />
@@ -532,6 +630,7 @@ export default function CartClient({ initialCart = [] }) {
                   <p className="text-xs font-bold text-[var(--brand-black)]">
                     کیفیت در جزئیات
                   </p>
+
                   <p className="mt-1 text-[11px] leading-5 text-gray-500">
                     انتخاب دقیق بر اساس متریال، طراحی و دوخت
                   </p>
@@ -539,6 +638,7 @@ export default function CartClient({ initialCart = [] }) {
               </div>
 
               {/* SHIPPING */}
+
               <div className="group flex items-center gap-3 rounded-2xl border border-[var(--brand-light-gray)] bg-[var(--brand-card-white)] p-4 transition-all duration-300 hover:border-[var(--brand-green)]/30">
                 <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-cool-white)] text-[var(--brand-green)] transition-colors duration-300 group-hover:bg-[var(--brand-green)] group-hover:text-white">
                   <Truck size={21} strokeWidth={1.6} />
@@ -548,6 +648,7 @@ export default function CartClient({ initialCart = [] }) {
                   <p className="text-xs font-bold text-[var(--brand-black)]">
                     ارسال مطمئن
                   </p>
+
                   <p className="mt-1 text-[11px] leading-5 text-gray-500">
                     بسته‌بندی اصولی و ارسال سفارش تا مقصد
                   </p>

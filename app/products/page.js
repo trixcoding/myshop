@@ -1,7 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getProducts } from "./products";
 
-const formatPrice = (price) => new Intl.NumberFormat("fa-IR").format(price);
+const formatPrice = (price) =>
+  new Intl.NumberFormat("fa-IR").format(Number(price || 0));
 
 export default async function ProductsPage() {
   const products = await getProducts();
@@ -15,9 +17,11 @@ export default async function ProductsPage() {
         <span className="mb-5 text-4xl font-light tracking-widest text-[#1E413C]">
           M.
         </span>
+
         <h1 className="text-base font-medium text-[#1A1A1A]">
           مجموعه‌ای برای نمایش وجود ندارد
         </h1>
+
         <p className="mt-2 text-xs text-gray-500">
           به‌زودی محصولات جدید به فروشگاه اضافه می‌شوند.
         </p>
@@ -33,6 +37,7 @@ export default async function ProductsPage() {
           <div className="flex items-center justify-between border-b border-[#E9ECEA] pb-5">
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-[#1E413C]" />
+
               <span className="text-[9px] font-medium tracking-[0.25em] text-[#777] sm:text-[10px]">
                 M BRAND / OFFICIAL COLLECTION
               </span>
@@ -62,6 +67,7 @@ export default async function ProductsPage() {
               <span className="block text-2xl font-light tracking-tight sm:text-3xl">
                 {String(products.length).padStart(2, "0")}
               </span>
+
               <span className="mt-1 block text-[9px] tracking-widest text-[#999]">
                 PRODUCTS
               </span>
@@ -86,7 +92,10 @@ export default async function ProductsPage() {
           className="grid grid-cols-2 gap-x-3 gap-y-9 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-12 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-14 xl:grid-cols-5"
         >
           {products.map((product, index) => {
-            const image = product.images?.[0];
+            const image = product.images?.find(
+              (item) =>
+                typeof item?.url === "string" && item.url.trim().length > 0,
+            );
 
             return (
               <Link
@@ -96,17 +105,19 @@ export default async function ProductsPage() {
               >
                 {/* Product Image */}
                 <div className="relative aspect-[3/4] overflow-hidden bg-[#F0F2F0]">
-                  {image?.url ? (
-                    <img
-                      src="/4.jpg"
+                  {image ? (
+                    <Image
+                      src={image.url}
                       alt={image.alt || product.name}
-                      loading={index < 4 ? "eager" : "lazy"}
-                      decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+                      fill
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                      priority={index < 4}
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
                     />
                   ) : (
                     <div className="flex h-full flex-col items-center justify-center gap-2 text-[#A0A5A2]">
                       <span className="text-3xl font-light">M.</span>
+
                       <span className="text-[9px] tracking-widest">
                         NO IMAGE
                       </span>
@@ -133,20 +144,18 @@ export default async function ProductsPage() {
 
                 {/* Product Information */}
                 <div className="pt-3 sm:pt-4">
-                  {/* Brand */}
                   <p className="mb-1.5 text-left text-[9px] font-medium tracking-[0.16em] text-[#999E9B] sm:text-[10px]">
                     {product.brand_name}
                   </p>
 
-                  {/* Name */}
                   <h2 className="truncate text-[11px] font-medium leading-6 text-[#202421] sm:text-[13px]">
                     {product.name}
                   </h2>
 
-                  {/* Price */}
                   <div className="mt-2 flex items-center justify-between gap-1 border-t border-[#E9ECEA] pt-2.5">
                     <p className="whitespace-nowrap text-[11px] font-semibold text-[#1E413C] sm:text-xs">
                       {formatPrice(product.price)}
+
                       <span className="mr-1 text-[9px] font-normal text-[#858A87]">
                         تومان
                       </span>
@@ -172,6 +181,7 @@ export default async function ProductsPage() {
               <p className="text-xl font-light tracking-[0.25em] text-[#1E413C]">
                 M BRAND
               </p>
+
               <p className="mt-1 text-[8px] tracking-[0.22em] text-[#999]">
                 BEYOND THE ORDINARY
               </p>

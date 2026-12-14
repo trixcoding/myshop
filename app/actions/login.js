@@ -111,7 +111,6 @@ export async function sendCodeAction(prevState, formData) {
 // ========================================
 // VERIFY OTP
 // ========================================
-
 export async function verifyCodeAction(prevState, formData) {
   const code = formData.get("code")?.toString().trim() ?? "";
 
@@ -227,11 +226,10 @@ export async function verifyCodeAction(prevState, formData) {
       expires: expiresAt,
     });
 
-    // ادغام سبد Guest با User
+    // ادغام Guest Cart با User Cart
     try {
       await mergeGuestCart();
     } catch (error) {
-      // خطای Merge نباید ورود کاربر را لغو کند
       console.error("Cart Merge Error:", error);
     }
   } catch (error) {
