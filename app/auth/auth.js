@@ -62,7 +62,7 @@ export async function deleteAddresses(formData) {
   }
 
   revalidatePath("/dashboard");
-
+  revalidatePath("/dashboard/profile");
   return { success: true };
 }
 
@@ -126,6 +126,7 @@ export async function addAddresses(prevState, formData) {
     }
 
     revalidatePath("/dashboard");
+    revalidatePath("/dashboard/profile");
 
     return {
       success: true,
@@ -251,7 +252,7 @@ export async function setFullName(prevState, formData) {
 
     // 8. Revalidate
     revalidatePath("/dashboard");
-
+    revalidatePath("/dashboard/profile");
     return {
       status: "success",
       message: "اطلاعات شخصی با موفقیت ثبت شد.",
