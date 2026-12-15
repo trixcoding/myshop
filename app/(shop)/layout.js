@@ -1,4 +1,6 @@
 import DashboardHeader from "@/(shop)/dashboard/DashboardHeader";
+import { LoadingSkeleton } from "@/loadingskeleton";
+import { Suspense } from "react";
 
 export default function ShopLayout({ children }) {
   return (
@@ -22,7 +24,9 @@ export default function ShopLayout({ children }) {
         xl:px-0
       "
       >
-        <div className="mx-auto w-full max-w-7xl">{children}</div>
+        <Suspense fallback={<LoadingSkeleton />}>
+          <div className="mx-auto w-full max-w-7xl">{children}</div>
+        </Suspense>
       </main>
     </>
   );

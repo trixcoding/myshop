@@ -3,9 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { LayoutDashboard, ShoppingCart, Package, Headset } from "lucide-react";
+import {
+  Home,
+  LayoutDashboard,
+  ShoppingCart,
+  Package,
+  Headset,
+} from "lucide-react";
 
 const navItems = [
+  {
+    title: "خانه",
+    href: "/",
+    icon: Home,
+  },
   {
     title: "داشبورد",
     href: "/dashboard",
@@ -34,22 +45,17 @@ export default function DashboardHeader() {
   return (
     <header
       className="
-      fixed z-50
-      bottom-0 left-0 right-0
-      md:top-0 md:bottom-auto
-      bg-white
-      border-t md:border-t-0 md:border-b
-      border-gray-200
-      shadow-sm
-    "
-    >
-      <nav
-        className="
-        max-w-7xl mx-auto
-        px-3 md:px-6
-        py-2 md:py-3
+        fixed z-50
+        bottom-0 left-0 right-0
+        md:top-0 md:bottom-auto
+
+        bg-white
+        border-t md:border-t-0 md:border-b
+        border-gray-200
+        shadow-sm
       "
-      >
+    >
+      <nav className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 py-2 md:py-3">
         <ul
           className="
           flex items-center justify-around
@@ -60,24 +66,30 @@ export default function DashboardHeader() {
             const Icon = item.icon;
 
             const isActive =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
+              item.href === "/"
+                ? pathname === "/"
+                : pathname === item.href ||
+                  pathname.startsWith(`${item.href}/`);
 
             return (
               <li key={item.href}>
                 <Link
-                  prefetch={true}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
                   className={`
                     flex flex-col md:flex-row
                     items-center justify-center
                     gap-1 md:gap-2
-                    px-3 md:px-4
+
+                    px-2.5 sm:px-3 md:px-4
                     py-2
+
                     rounded-xl
-                    text-xs md:text-sm
+                    text-[11px] sm:text-xs md:text-sm
                     font-medium
-                    transition-all duration-200
+                    whitespace-nowrap
+
+                    transition-colors duration-200
 
                     ${
                       isActive
