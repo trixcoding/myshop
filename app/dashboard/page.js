@@ -82,13 +82,13 @@ export default async function DashboardPage() {
 
           <div className="flex items-center gap-2">
             {/* Back to Shop */}
-            <a
+            <Link
               href="/shop"
               className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand-stone-gray)] bg-[var(--brand-card-white)] px-4 py-3 text-sm transition hover:border-[var(--brand-green)] hover:text-[var(--brand-green)]"
             >
               بازگشت به فروشگاه
               <ArrowLeft size={17} />
-            </a>
+            </Link>
 
             {/* Logout */}
             <form action={logoutAction}>
@@ -167,10 +167,10 @@ export default async function DashboardPage() {
               <div
                 className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl shadow-sm ${
                   user.sex === "male"
-                    ? "bg-[var(--brand-green)]/10 text-[var(--brand-green)]"
+                    ? "bg-brand-burgundy/10 text-brand-burgundy"
                     : user.sex === "female"
                       ? "bg-pink-100 text-pink-500"
-                      : "bg-gray-100 text-gray-400"
+                      : "bg-gray-100 text-gray-500"
                 }`}
               >
                 {user.sex === "male" ? (
@@ -252,11 +252,9 @@ export default async function DashboardPage() {
             </div>
 
             {/* User Name Form */}
-            {!user.name?.trim() && (
-              <div className="flex w-full justify-center">
-                <UserNameForm />
-              </div>
-            )}
+            <div className="flex w-full justify-center">
+              <UserNameForm hidden={Boolean(user.name?.trim())} />
+            </div>
           </div>
 
           {/* User Addresses */}

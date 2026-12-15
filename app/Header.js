@@ -72,7 +72,7 @@ export default function Header() {
           aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover object-center motion-reduce:hidden"
         >
-          <source src="/hero2.mp4" type="video/mp4" />
+          <source src="/heroo.mp4" type="video/mp4" />
         </video>
 
         {/* Dark Overlay */}

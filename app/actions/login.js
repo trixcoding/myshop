@@ -117,7 +117,7 @@ export async function verifyCodeAction(prevState, formData) {
   const number =
     formData.get("number")?.toString().trim().replace(/\s/g, "") ?? "";
 
-  // اعتبارسنجی شماره
+  // 1. اعتبارسنجی شماره موبایل
   if (!isValidNumber(number)) {
     return {
       success: false,
@@ -125,7 +125,7 @@ export async function verifyCodeAction(prevState, formData) {
     };
   }
 
-  // اعتبارسنجی کد
+  // 2. اعتبارسنجی کد OTP
   if (!/^\d{6}$/.test(code)) {
     return {
       success: false,
@@ -133,43 +133,43 @@ export async function verifyCodeAction(prevState, formData) {
     };
   }
 
-  // تولید Session Token
+  // 3. تولید Session Token
   const token = randomBytes(32).toString("base64url");
 
   const expiresAt = new Date(Date.now() + SESSION_DURATION * 1000);
 
   try {
-    // Verify OTP + Upsert User + Create Session
+    // 4. Verify OTP + Delete All OTPs + Upsert User + Create Session
     const result = await sql`
       WITH verified_otp AS (
+        SELECT number
+        FROM otps
+        WHERE number = ${number}
+          AND otp = ${code}
+          AND expires_at > NOW()
+        ORDER BY expires_at DESC
+        LIMIT 1
+      ),
+
+      deleted_otps AS (
         DELETE FROM otps
-
-        WHERE id = (
-          SELECT id
-          FROM otps
-
-          WHERE number = ${number}
-            AND otp = ${code}
-            AND expires_at > NOW()
-
-          ORDER BY expires_at DESC
-          LIMIT 1
-          FOR UPDATE
-        )
-
-        RETURNING number
+        WHERE number = ${number}
+          AND EXISTS (
+            SELECT 1 FROM verified_otp
+          )
+        RETURNING id
       ),
 
       upserted_user AS (
         INSERT INTO users (
           number,
-          login_at
+          login_at,
+          created_at
         )
-
         SELECT
           number,
+          NOW(),
           NOW()
-
         FROM verified_otp
 
         ON CONFLICT (number)
@@ -177,7 +177,7 @@ export async function verifyCodeAction(prevState, formData) {
         DO UPDATE SET
           login_at = NOW()
 
-        RETURNING id
+        RETURNING id, created_at
       ),
 
       created_session AS (
@@ -186,18 +186,17 @@ export async function verifyCodeAction(prevState, formData) {
           token,
           expires_at
         )
-
         SELECT
           id,
           ${token},
           ${expiresAt}
-
         FROM upserted_user
-
         RETURNING user_id
       )
 
-      SELECT u.id AS user_id
+      SELECT
+        u.id AS user_id,
+        u.created_at
 
       FROM upserted_user u
 
@@ -207,6 +206,7 @@ export async function verifyCodeAction(prevState, formData) {
 
     const user = result[0];
 
+    // 5. بررسی اعتبار OTP
     if (!user) {
       return {
         success: false,
@@ -214,7 +214,7 @@ export async function verifyCodeAction(prevState, formData) {
       };
     }
 
-    // ایجاد Cookie احراز هویت
+    // 6. ایجاد Cookie احراز هویت
     const cookieStore = await cookies();
 
     cookieStore.set("userSession", token, {
@@ -226,7 +226,7 @@ export async function verifyCodeAction(prevState, formData) {
       expires: expiresAt,
     });
 
-    // ادغام Guest Cart با User Cart
+    // 7. ادغام Guest Cart با User Cart
     try {
       await mergeGuestCart();
     } catch (error) {
@@ -241,6 +241,7 @@ export async function verifyCodeAction(prevState, formData) {
     };
   }
 
+  // 8. Redirect
   redirect("/dashboard");
 }
 

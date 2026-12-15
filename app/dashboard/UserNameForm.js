@@ -84,7 +84,7 @@ function showNotification(status, message) {
   );
 }
 
-export default function UserNameForm() {
+export default function UserNameForm({ hidden = false }) {
   const [birthDate, setBirthDate] = useState("");
   const [selectedDate, setSelectedDate] = useState(null);
 
@@ -119,7 +119,7 @@ export default function UserNameForm() {
   }
 
   return (
-    <div className="mt-5 w-full">
+    <div className="mt-5 w-full" hidden={hidden}>
       <div className="w-full max-w-xl rounded-2xl border border-brand-green/15 bg-white p-4 sm:p-5">
         {/* Header */}
         <div className="mb-5 flex items-start gap-3">
