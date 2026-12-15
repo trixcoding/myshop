@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useActionState, useState, useEffect, useRef } from "react";
@@ -54,7 +53,6 @@ export default function LoginComponent() {
       className="flex min-h-screen w-full items-center justify-center bg-brand-cool-white px-4 py-8"
     >
       <div className="flex w-full max-w-sm flex-col justify-center">
-
         {/* Brand */}
         <header className="mb-7 text-center">
           <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand-green">
@@ -68,10 +66,8 @@ export default function LoginComponent() {
 
         {/* Login Card */}
         <section className="rounded-2xl border border-brand-light-gray bg-brand-card-white p-5 shadow-sm sm:p-7">
-
           {/* Steps */}
           <div className="mb-7 flex items-center justify-center gap-4">
-
             <div
               className={`flex items-center gap-2 text-xs ${
                 step === 1
@@ -116,9 +112,7 @@ export default function LoginComponent() {
           {/* Heading */}
           <div className="mb-7 text-center">
             <h2 className="mb-3 text-xl font-bold text-brand-black">
-              {step === 1
-                ? "به دنیای ما خوش آمدید"
-                : "ورود به حساب کاربری"}
+              {step === 1 ? "به دنیای ما خوش آمدید" : "ورود به حساب کاربری"}
             </h2>
 
             <p className="text-sm leading-7 text-stone-500">
@@ -163,7 +157,8 @@ export default function LoginComponent() {
 
               {sendState.remainingSeconds > 0 && (
                 <p className="text-xs leading-6 text-brand-stone-gray">
-                  امکان ارسال مجدد تا {sendState.remainingSeconds} ثانیه دیگر وجود ندارد.
+                  امکان ارسال مجدد تا {sendState.remainingSeconds} ثانیه دیگر
+                  وجود ندارد.
                 </p>
               )}
 
@@ -200,7 +195,22 @@ export default function LoginComponent() {
                   className="h-12 w-full rounded-lg border border-brand-light-gray bg-brand-cool-white px-4 text-center text-lg tracking-[0.5em] text-brand-black outline-none transition placeholder:tracking-normal placeholder:text-stone-400 focus:border-brand-green focus:ring-2 focus:ring-brand-green/10"
                 />
               </div>
+              {sendState.devOtp && (
+                <div className="rounded-lg border border-brand-green/20 bg-brand-green/5 p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-stone-500">
+                      کد تأیید تست (Development)
+                    </span>
 
+                    <span
+                      dir="ltr"
+                      className="font-mono text-lg font-bold tracking-[0.3em] text-brand-green"
+                    >
+                      {sendState.devOtp}
+                    </span>
+                  </div>
+                </div>
+              )}
               {verifyState.error && (
                 <p className="text-xs leading-6 text-brand-burgundy">
                   {verifyState.error}
@@ -235,7 +245,8 @@ export default function LoginComponent() {
           {/* Footer */}
           <div className="mt-7 border-t border-brand-light-gray pt-5">
             <p className="text-center text-[11px] leading-6 text-stone-400">
-              با ورود به حساب کاربری، شرایط و قوانین استفاده از فروشگاه را می‌پذیرید.
+              با ورود به حساب کاربری، شرایط و قوانین استفاده از فروشگاه را
+              می‌پذیرید.
             </p>
           </div>
         </section>

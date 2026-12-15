@@ -96,6 +96,7 @@ export async function sendCodeAction(prevState, formData) {
       success: true,
       error: null,
       value: number,
+      devOtp: otp,
     };
   } catch (error) {
     console.error("Send OTP Error:", error);
