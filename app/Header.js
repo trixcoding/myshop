@@ -5,12 +5,39 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import SearchInput from "./Search";
 
-import { Headset, Shirt, Menu, X } from "lucide-react";
+import {
+  Headset,
+  Shirt,
+  Menu,
+  X,
+  House,
+  ShoppingBag,
+  ShoppingCart,
+  LayoutDashboard,
+  ChevronLeft,
+} from "lucide-react";
 
 const navigation = [
-  { title: "صفحه اصلی", href: "/" },
-  { title: "محصولات", href: "/products" },
-  { title: "پشتیبانی", href: "/contact" },
+  {
+    title: "صفحه اصلی",
+    href: "/",
+    icon: House,
+  },
+  {
+    title: "محصولات",
+    href: "/products",
+    icon: Shirt,
+  },
+  {
+    title: "سبد خرید",
+    href: "/cart",
+    icon: ShoppingCart,
+  },
+  {
+    title: "حساب کاربری",
+    href: "/dashboard",
+    icon: LayoutDashboard,
+  },
 ];
 
 export default function Header() {
@@ -91,6 +118,7 @@ export default function Header() {
             {/* Products */}
             <Link
               href="/products"
+              prefetch
               className="group hidden items-center gap-2.5 text-sm sm:flex"
             >
               <Shirt
@@ -113,6 +141,7 @@ export default function Header() {
           {/* Brand Logo */}
           <Link
             href="/"
+            prefetch
             aria-label="M BRAND Home"
             className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap font-serif text-[23px] font-medium tracking-[0.16em] sm:text-[28px] lg:text-[34px]"
           >
@@ -121,17 +150,6 @@ export default function Header() {
 
           {/* Left Navigation */}
           <div className="flex items-center gap-3 sm:gap-5 lg:gap-7">
-            {/* Support */}
-            <Link
-              href="/contact"
-              aria-label="پشتیبانی"
-              className="flex size-11 items-center justify-center gap-2 transition-opacity hover:opacity-60 sm:w-auto"
-            >
-              <Headset size={23} strokeWidth={1.5} />
-
-              <span className="hidden text-sm sm:inline">پشتیبانی</span>
-            </Link>
-
             {/* Divider */}
             <span className="hidden h-6 w-px bg-white/40 sm:block" />
 
@@ -171,12 +189,13 @@ export default function Header() {
           dir="rtl"
           className={`absolute inset-x-0 bottom-20 z-10 flex items-center justify-center gap-8 transition-opacity duration-300 sm:bottom-10 sm:gap-10 lg:bottom-15 ${
             menuOpen
-              ? "invisible opacity-0 pointer-events-none"
+              ? "invisible pointer-events-none opacity-0"
               : "visible opacity-100"
           }`}
         >
           <Link
             href="/products?gender=men"
+            prefetch
             className="group relative py-3 text-2xl tracking-wide text-white transition-opacity hover:opacity-60 sm:text-3xl lg:text-4xl"
           >
             مردانه
@@ -187,6 +206,7 @@ export default function Header() {
 
           <Link
             href="/products?gender=women"
+            prefetch
             className="group relative py-3 text-2xl tracking-wide text-white transition-opacity hover:opacity-60 sm:text-3xl lg:text-4xl"
           >
             زنانه
@@ -225,13 +245,14 @@ export default function Header() {
               className={`fixed inset-y-0 right-0 z-[10000] flex w-full max-w-[420px] flex-col bg-brand-burgundy px-7 py-7 text-brand-cool-white shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-10 ${
                 menuOpen
                   ? "translate-x-0"
-                  : "translate-x-full pointer-events-none"
+                  : "pointer-events-none translate-x-full"
               }`}
             >
               {/* Drawer Header */}
               <div className="flex items-center justify-between border-b border-white/15 pb-7">
                 <Link
                   href="/"
+                  prefetch
                   onClick={closeMenu}
                   tabIndex={menuOpen ? 0 : -1}
                   className="font-serif text-2xl tracking-[0.18em]"
@@ -251,36 +272,49 @@ export default function Header() {
               </div>
 
               {/* Drawer Navigation */}
-              <div className="mt-12 flex flex-col gap-2">
-                <p className="mb-5 text-[10px] tracking-[0.35em] text-white/40">
-                  NAVIGATION
-                </p>
+              <nav aria-label="لینک‌های اصلی" className="mt-12 flex flex-col">
+                {navigation.map((item) => {
+                  const Icon = item.icon;
 
-                {navigation.map((item, index) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={closeMenu}
-                    tabIndex={menuOpen ? 0 : -1}
-                    className="group flex items-center justify-between border-b border-white/10 py-5 text-lg transition-colors hover:text-white/50 sm:text-xl"
-                  >
-                    <span>{item.title}</span>
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      prefetch
+                      onClick={closeMenu}
+                      tabIndex={menuOpen ? 0 : -1}
+                      className="group flex items-center justify-between border-b border-white/10 py-6 text-base transition-colors duration-300 hover:text-white/55 sm:text-lg"
+                    >
+                      <span className="flex items-center gap-4">
+                        <Icon
+                          size={21}
+                          strokeWidth={1.5}
+                          className="text-white/65 transition-transform duration-300 group-hover:-translate-x-1 group-hover:text-white"
+                        />
 
-                    <span className="text-xs text-white/30">0{index + 1}</span>
-                  </Link>
-                ))}
-              </div>
+                        <span>{item.title}</span>
+                      </span>
+
+                      <span className="text-white/30 transition-transform duration-300 group-hover:-translate-x-1">
+                        <ChevronLeft size={18} />
+                      </span>
+                    </Link>
+                  );
+                })}
+              </nav>
 
               {/* Drawer Footer */}
               <div className="mt-auto border-t border-white/15 pt-7">
                 <Link
                   href="/contact"
+                  prefetch
                   onClick={closeMenu}
                   tabIndex={menuOpen ? 0 : -1}
-                  className="flex items-center gap-3 text-sm text-white/75 transition-opacity hover:opacity-50"
+                  className="group flex items-center gap-3 text-sm text-white/75 transition-opacity hover:opacity-50"
                 >
-                  <Headset size={19} strokeWidth={1.5} />
-                  ارتباط با پشتیبانی
+                  <Headset size={20} strokeWidth={1.5} />
+
+                  <span>ارتباط با پشتیبانی</span>
                 </Link>
 
                 <p

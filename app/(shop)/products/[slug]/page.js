@@ -129,7 +129,7 @@ export default async function ProductPage({ params }) {
               </div>
             </div>
 
-            <span className="rounded-full bg-[#F3F5F4] px-3 py-2 text-[11px] font-medium text-brand-green">
+            <span className="rounded-full bg-[#F3F5F4] px-3 py-2 lg:text-[11px] text-[8px] font-medium text-brand-green">
               محصولات وارداتی منتخب
             </span>
           </div>
