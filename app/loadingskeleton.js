@@ -54,7 +54,7 @@ export function LoadingSkeleton() {
         {/* Loading Text */}
         <div className="text-center">
           <p className="text-sm font-semibold tracking-wide text-brand-green">
-            در حال آماده‌سازی فروشگاه
+            در حال آماده‌سازی
           </p>
           <div className="mt-3 flex justify-center gap-1.5">
             <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-green" />

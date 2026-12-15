@@ -1,4 +1,4 @@
-import { getCurrent } from "../auth/auth";
+import { getCurrent } from "../../auth/auth";
 import { redirect } from "next/navigation";
 
 export default async function DashboardAuth({ children }) {
