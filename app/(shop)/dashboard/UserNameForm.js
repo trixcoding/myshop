@@ -1,8 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-
+import DateObject from "react-date-object";
 import persian from "react-date-object/calendars/persian";
 import gregorian from "react-date-object/calendars/gregorian";
 import persian_fa from "react-date-object/locales/persian_fa";
@@ -17,22 +16,47 @@ import {
   CheckCircle2,
   AlertCircle,
   X,
+  ChevronDown,
 } from "lucide-react";
 
 import { toast } from "sonner";
 import { setFullName } from "@/auth/auth";
 
-const DatePicker = dynamic(() => import("react-multi-date-picker"), {
-  ssr: false,
-  loading: () => (
-    <div className="h-12 w-full animate-pulse rounded-xl bg-gray-100" />
-  ),
-});
-
 const initialState = {
   status: "idle",
   message: "",
 };
+
+const months = [
+  "فروردین",
+  "اردیبهشت",
+  "خرداد",
+  "تیر",
+  "مرداد",
+  "شهریور",
+  "مهر",
+  "آبان",
+  "آذر",
+  "دی",
+  "بهمن",
+  "اسفند",
+];
+
+// Current Persian date
+const today = new DateObject({
+  calendar: persian,
+  locale: persian_fa,
+});
+
+const currentYear = today.year;
+const currentMonth = today.month.number;
+const currentDay = today.day;
+
+// Available years
+const years = Array.from(
+  { length: currentYear - 1300 + 1 },
+  (_, index) => currentYear - index,
+);
 
 // Branded Notification
 function showNotification(status, message) {
@@ -85,8 +109,10 @@ function showNotification(status, message) {
 }
 
 export default function UserNameForm({ hidden = false }) {
+  const [year, setYear] = useState("");
+  const [month, setMonth] = useState("");
+  const [day, setDay] = useState("");
   const [birthDate, setBirthDate] = useState("");
-  const [selectedDate, setSelectedDate] = useState(null);
 
   const [state, formAction, isPending] = useActionState(
     setFullName,
@@ -100,23 +126,98 @@ export default function UserNameForm({ hidden = false }) {
     }
   }, [state]);
 
-  // Convert Persian date to Gregorian
-  function handleBirthDateChange(date) {
-    if (!date) {
-      setSelectedDate(null);
+  // Convert selected Persian date to Gregorian
+  function updateBirthDate(y, m, d) {
+    if (!y || !m || !d) {
       setBirthDate("");
       return;
     }
 
-    const gregorianDate = date.convert(gregorian);
+    try {
+      const persianDate = new DateObject({
+        year: Number(y),
+        month: Number(m),
+        day: Number(d),
+        calendar: persian,
+        locale: persian_fa,
+      });
 
-    const year = String(gregorianDate.year).padStart(4, "0");
-    const month = String(gregorianDate.month.number).padStart(2, "0");
-    const day = String(gregorianDate.day).padStart(2, "0");
+      // Validate date
+      if (
+        persianDate.year !== Number(y) ||
+        persianDate.month.number !== Number(m) ||
+        persianDate.day !== Number(d)
+      ) {
+        setBirthDate("");
+        return;
+      }
 
-    setSelectedDate(date);
-    setBirthDate(`${year}-${month}-${day}`);
+      // Prevent future dates
+      if (
+        Number(y) > currentYear ||
+        (Number(y) === currentYear && Number(m) > currentMonth) ||
+        (Number(y) === currentYear &&
+          Number(m) === currentMonth &&
+          Number(d) > currentDay)
+      ) {
+        setBirthDate("");
+        return;
+      }
+
+      const gregorianDate = persianDate.convert(gregorian);
+
+      const gYear = String(gregorianDate.year).padStart(4, "0");
+      const gMonth = String(gregorianDate.month.number).padStart(2, "0");
+      const gDay = String(gregorianDate.day).padStart(2, "0");
+
+      setBirthDate(`${gYear}-${gMonth}-${gDay}`);
+    } catch {
+      setBirthDate("");
+    }
   }
+
+  // Change year
+  function handleYearChange(e) {
+    const value = e.target.value;
+
+    setYear(value);
+    setDay("");
+    setBirthDate("");
+  }
+
+  // Change month
+  function handleMonthChange(e) {
+    const value = e.target.value;
+
+    setMonth(value);
+    setDay("");
+    setBirthDate("");
+  }
+
+  // Change day
+  function handleDayChange(e) {
+    const value = e.target.value;
+
+    setDay(value);
+    updateBirthDate(year, month, value);
+  }
+
+  // Calculate days in selected Persian month
+  const daysInMonth =
+    year && month
+      ? new DateObject({
+          year: Number(year),
+          month: Number(month),
+          day: 1,
+          calendar: persian,
+          locale: persian_fa,
+        }).month.length
+      : 31;
+
+  const availableDays = Array.from(
+    { length: daysInMonth },
+    (_, index) => index + 1,
+  );
 
   return (
     <div className="mt-5 w-full" hidden={hidden}>
@@ -231,38 +332,144 @@ export default function UserNameForm({ hidden = false }) {
 
           {/* Birth Date */}
           <div className="mt-4">
-            <label
-              htmlFor="birthDatePicker"
-              className="mb-2 block text-xs font-semibold text-gray-600"
-            >
+            <label className="mb-2 block text-xs font-semibold text-gray-600">
               تاریخ تولد
             </label>
 
-            <div className="relative">
-              <DatePicker
-                calendar={persian}
-                locale={persian_fa}
-                value={selectedDate}
-                onChange={handleBirthDateChange}
-                calendarPosition="bottom-right"
-                format="YYYY/MM/DD"
-                maxDate={new Date()}
-                disabled={isPending}
-                placeholder="روز، ماه و سال تولد خود را انتخاب کنید"
-                inputClass="w-full rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-cool-white)] py-3 pr-10 pl-3 text-sm text-[var(--brand-black)] outline-none transition focus:border-brand-green focus:bg-white"
-                containerClassName="w-full"
-                id="birthDatePicker"
-              />
+            <div dir="rtl" className="grid grid-cols-3 gap-2">
+              {/* Day */}
+              <div>
+                <label
+                  htmlFor="birthDay"
+                  className="mb-1.5 block text-[11px] text-gray-400"
+                >
+                  روز
+                </label>
 
-              <CalendarDays
-                size={17}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
-              />
+                <div className="relative">
+                  <select
+                    id="birthDay"
+                    value={day}
+                    onChange={handleDayChange}
+                    disabled={isPending || !year || !month}
+                    className="w-full appearance-none rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-cool-white)] px-3 py-3 pl-8 text-sm text-[var(--brand-black)] outline-none transition focus:border-brand-green focus:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <option value="">روز</option>
+
+                    {availableDays.map((item) => {
+                      const isFuture =
+                        Number(year) === currentYear &&
+                        Number(month) === currentMonth &&
+                        item > currentDay;
+
+                      return (
+                        <option key={item} value={item} disabled={isFuture}>
+                          {item}
+                        </option>
+                      );
+                    })}
+                  </select>
+
+                  <ChevronDown
+                    size={15}
+                    className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400"
+                  />
+                </div>
+              </div>
+
+              {/* Month */}
+              <div>
+                <label
+                  htmlFor="birthMonth"
+                  className="mb-1.5 block text-[11px] text-gray-400"
+                >
+                  ماه
+                </label>
+
+                <div className="relative">
+                  <select
+                    id="birthMonth"
+                    value={month}
+                    onChange={handleMonthChange}
+                    disabled={isPending || !year}
+                    className="w-full appearance-none rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-cool-white)] px-3 py-3 pl-8 text-sm text-[var(--brand-black)] outline-none transition focus:border-brand-green focus:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <option value="">ماه</option>
+
+                    {months.map((item, index) => {
+                      const monthNumber = index + 1;
+
+                      const isFuture =
+                        Number(year) === currentYear &&
+                        monthNumber > currentMonth;
+
+                      return (
+                        <option
+                          key={monthNumber}
+                          value={monthNumber}
+                          disabled={isFuture}
+                        >
+                          {item}
+                        </option>
+                      );
+                    })}
+                  </select>
+
+                  <ChevronDown
+                    size={15}
+                    className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400"
+                  />
+                </div>
+              </div>
+
+              {/* Year */}
+              <div>
+                <label
+                  htmlFor="birthYear"
+                  className="mb-1.5 block text-[11px] text-gray-400"
+                >
+                  سال
+                </label>
+
+                <div className="relative">
+                  <select
+                    id="birthYear"
+                    value={year}
+                    onChange={handleYearChange}
+                    disabled={isPending}
+                    className="w-full appearance-none rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-cool-white)] px-3 py-3 pl-8 text-sm text-[var(--brand-black)] outline-none transition focus:border-brand-green focus:bg-white disabled:opacity-50"
+                  >
+                    <option value="">سال</option>
+
+                    {years.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+
+                  <ChevronDown
+                    size={15}
+                    className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400"
+                  />
+                </div>
+              </div>
             </div>
 
-            <input type="hidden" name="birthDate" value={birthDate} required />
+            {/* Hidden Gregorian Date */}
+            <input type="hidden" name="birthDate" value={birthDate} />
 
-            <p className="mt-2 text-[11px] leading-5 text-gray-400">
+            <div className="mt-2 flex items-center gap-1.5">
+              <CalendarDays size={13} className="text-gray-400" />
+
+              <p className="text-[11px] leading-5 text-gray-400">
+                {birthDate
+                  ? "تاریخ تولد انتخاب‌شده با موفقیت تبدیل شد."
+                  : "سال، ماه و روز تولد خود را انتخاب کنید."}
+              </p>
+            </div>
+
+            <p className="mt-1 text-[11px] leading-5 text-gray-400">
               ثبت تاریخ تولد برای تکمیل اطلاعات حساب کاربری و فعال‌سازی هدیه
               تولد الزامی است.
             </p>
@@ -271,7 +478,7 @@ export default function UserNameForm({ hidden = false }) {
           {/* Submit */}
           <button
             type="submit"
-            disabled={isPending}
+            disabled={isPending || !birthDate}
             className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-green px-5 py-3 text-xs font-bold text-white transition duration-300 hover:bg-brand-green/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           >
             {isPending ? (

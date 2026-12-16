@@ -47,13 +47,7 @@ const menus = [
     title: "علاقه‌مندی‌ها",
     description: "محصولات ذخیره‌شده شما",
     icon: Heart,
-    href: "/dashboard/favorites",
-  },
-  {
-    title: "تنظیمات حساب",
-    description: "مدیریت تنظیمات حساب کاربری",
-    icon: Settings,
-    href: "/dashboard/settings",
+    href: "/dashboard/wishlist",
   },
 ];
 
@@ -459,7 +453,7 @@ export default async function DashboardPage() {
                 const Icon = item.icon;
 
                 return (
-                  <a
+                  <Link
                     key={item.title}
                     href={item.href}
                     className="group flex items-center justify-between gap-3 rounded-xl border border-[var(--brand-light-gray)] bg-[var(--brand-card-white)] p-3.5 transition-all duration-200 hover:border-[var(--brand-green)] hover:bg-[var(--brand-cool-white)]"
@@ -484,7 +478,7 @@ export default async function DashboardPage() {
                       size={17}
                       className="shrink-0 text-gray-400 transition-transform group-hover:-translate-x-1 group-hover:text-[var(--brand-green)]"
                     />
-                  </a>
+                  </Link>
                 );
               })}
             </div>
@@ -511,13 +505,13 @@ export default async function DashboardPage() {
               </p>
             </div>
 
-            <a
+            <Link
               href="/contact"
               className="mt-8 flex items-center justify-between rounded-xl bg-[var(--brand-green)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[var(--brand-green-hover)]"
             >
               ارتباط با پشتیبانی
               <ArrowLeft size={17} />
-            </a>
+            </Link>
           </section>
         </div>
 

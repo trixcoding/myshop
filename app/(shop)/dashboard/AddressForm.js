@@ -33,7 +33,10 @@ const initialState = {
   message: "",
 };
 
-// Normalize Persian and Arabic characters
+// ========================================
+// NORMALIZE SEARCH
+// ========================================
+
 function normalize(value = "") {
   return String(value)
     .replace(/ي/g, "ی")
@@ -43,7 +46,10 @@ function normalize(value = "") {
     .toLowerCase();
 }
 
-// Searchable Combobox
+// ========================================
+// SEARCHABLE COMBOBOX
+// ========================================
+
 function SearchableCombobox({
   icon: Icon,
   placeholder,
@@ -68,7 +74,7 @@ function SearchableCombobox({
     return options.filter((option) => normalize(option.name).includes(search));
   }, [options, query]);
 
-  // Close dropdown when clicking outside
+  // Close dropdown on outside click
   useEffect(() => {
     function handleOutsideClick(event) {
       if (
@@ -86,7 +92,7 @@ function SearchableCombobox({
     };
   }, []);
 
-  // Reset active option when results change
+  // Reset active index
   useEffect(() => {
     setActiveIndex(0);
   }, [query, options]);
@@ -103,7 +109,7 @@ function SearchableCombobox({
     if (event.key === "ArrowDown") {
       event.preventDefault();
 
-      if (filteredOptions.length === 0) return;
+      if (!filteredOptions.length) return;
 
       setOpen(true);
 
@@ -115,7 +121,9 @@ function SearchableCombobox({
     if (event.key === "ArrowUp") {
       event.preventDefault();
 
-      if (filteredOptions.length === 0) return;
+      if (!filteredOptions.length) return;
+
+      setOpen(true);
 
       setActiveIndex((current) => Math.max(current - 1, 0));
     }
@@ -176,8 +184,9 @@ function SearchableCombobox({
               : undefined
           }
           className="
-            min-w-0 flex-1 bg-transparent
-            text-sm text-[#202923]
+            min-w-0 flex-1
+            bg-transparent
+            text-base text-[#202923]
             outline-none
             placeholder:text-[#A5ADA6]
             disabled:cursor-not-allowed
@@ -188,8 +197,12 @@ function SearchableCombobox({
           type="button"
           disabled={disabled}
           onClick={() => {
-            setOpen((current) => !current);
-            inputRef.current?.focus();
+            if (open) {
+              setOpen(false);
+            } else {
+              setOpen(true);
+              inputRef.current?.focus();
+            }
           }}
           className="
             shrink-0 text-[#929C94]
@@ -197,6 +210,7 @@ function SearchableCombobox({
             disabled:cursor-not-allowed
           "
           aria-label="نمایش گزینه‌ها"
+          aria-expanded={open}
           tabIndex={-1}
         >
           <ChevronDown
@@ -222,7 +236,10 @@ function SearchableCombobox({
           <div
             id={listId}
             role="listbox"
-            className="max-h-56 overflow-y-auto p-2"
+            className="max-h-56 overflow-y-auto overscroll-contain p-2"
+            style={{
+              WebkitOverflowScrolling: "touch",
+            }}
           >
             {filteredOptions.length > 0 ? (
               filteredOptions.map((option, index) => {
@@ -278,21 +295,25 @@ function SearchableCombobox({
   );
 }
 
+// ========================================
+// ADDRESS FORM
+// ========================================
+
 export default function AddressForm({ onSuccess, userId }) {
   const [state, formAction, pending] = useActionState(
     addAddresses,
     initialState,
   );
 
-  // Province state
+  // Province
   const [provinceQuery, setProvinceQuery] = useState("");
   const [selectedProvince, setSelectedProvince] = useState(null);
 
-  // City state
+  // City
   const [cityQuery, setCityQuery] = useState("");
   const [selectedCity, setSelectedCity] = useState(null);
 
-  // Get cities of selected province
+  // Cities of selected province
   const filteredCities = useMemo(() => {
     if (!selectedProvince) return [];
 
@@ -331,13 +352,14 @@ export default function AddressForm({ onSuccess, userId }) {
     setSelectedCity(null);
   }
 
-  // Handle successful submission
+  // Success handler
   useEffect(() => {
     if (state.success) {
       onSuccess?.();
     }
   }, [state.success, onSuccess]);
 
+  // Validate selected city
   const validCity =
     selectedCity &&
     filteredCities.some((city) => Number(city.id) === Number(selectedCity.id));
@@ -345,7 +367,7 @@ export default function AddressForm({ onSuccess, userId }) {
   return (
     <div className="w-full">
       <form action={formAction} className="space-y-6">
-        {/* Hidden selected values */}
+        {/* Hidden values */}
         <input
           type="hidden"
           name="province"
@@ -429,7 +451,7 @@ export default function AddressForm({ onSuccess, userId }) {
               min-h-[120px] w-full resize-none
               rounded-xl border border-[#E6EAE6]
               bg-[#F7F8F6] p-4
-              text-sm leading-7 text-[#202923]
+              text-base leading-7 text-[#202923]
               outline-none transition-all duration-200
               placeholder:text-[#A5ADA6]
               hover:border-[#B9C9BE]
@@ -470,7 +492,7 @@ export default function AddressForm({ onSuccess, userId }) {
                   border border-[#E6EAE6]
                   bg-[#F7F8F6]
                   px-4 pr-11
-                  text-sm text-[#202923]
+                  text-base text-[#202923]
                   outline-none transition-all duration-200
                   placeholder:text-[#A5ADA6]
                   hover:border-[#B9C9BE]
@@ -514,7 +536,7 @@ export default function AddressForm({ onSuccess, userId }) {
                   border border-[#E6EAE6]
                   bg-[#F7F8F6]
                   px-4 pr-11
-                  text-sm tracking-widest text-[#202923]
+                  text-base tracking-widest text-[#202923]
                   outline-none transition-all duration-200
                   placeholder:text-[#A5ADA6]
                   hover:border-[#B9C9BE]

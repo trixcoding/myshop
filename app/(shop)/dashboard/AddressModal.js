@@ -7,48 +7,62 @@ import { Plus, X } from "lucide-react";
 export default function AddAddressModal({ userId }) {
   const [isOpen, setIsOpen] = useState(false);
 
-  // قفل کردن اسکرول صفحه پس‌زمینه
   useEffect(() => {
     if (!isOpen) return;
 
     const scrollY = window.scrollY;
+    const body = document.body;
+    const html = document.documentElement;
 
     const previousStyles = {
-      position: document.body.style.position,
-      top: document.body.style.top,
-      width: document.body.style.width,
-      overflow: document.body.style.overflow,
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+      htmlOverflow: html.style.overflow,
     };
 
-    document.body.style.position = "fixed";
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.width = "100%";
-    document.body.style.overflow = "hidden";
+    // Lock background scrolling
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
 
-    // بستن مودال با کلید Escape
-    const handleKeyDown = (event) => {
+    function handleKeyDown(event) {
       if (event.key === "Escape") {
         setIsOpen(false);
       }
-    };
+    }
 
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.position = previousStyles.position;
-      document.body.style.top = previousStyles.top;
-      document.body.style.width = previousStyles.width;
-      document.body.style.overflow = previousStyles.overflow;
+      body.style.position = previousStyles.position;
+      body.style.top = previousStyles.top;
+      body.style.left = previousStyles.left;
+      body.style.right = previousStyles.right;
+      body.style.width = previousStyles.width;
+      body.style.overflow = previousStyles.overflow;
+
+      html.style.overflow = previousStyles.htmlOverflow;
 
       window.removeEventListener("keydown", handleKeyDown);
 
-      window.scrollTo(0, scrollY);
+      window.scrollTo({
+        top: scrollY,
+        left: 0,
+        behavior: "instant",
+      });
     };
   }, [isOpen]);
 
   return (
     <>
-      {/* Open Modal */}
       <button
         type="button"
         onClick={() => setIsOpen(true)}
@@ -58,7 +72,6 @@ export default function AddAddressModal({ userId }) {
         افزودن آدرس
       </button>
 
-      {/* Modal */}
       {isOpen && (
         <div
           onClick={(event) => {
@@ -68,10 +81,11 @@ export default function AddAddressModal({ userId }) {
           }}
           className="
             fixed inset-0 z-50
-            flex items-center justify-center
+            flex h-[100dvh] items-start justify-center
+            overflow-hidden
             bg-black/50
-            p-0 sm:p-4
             overscroll-none
+            sm:items-center sm:p-4
           "
           style={{
             paddingTop: "env(safe-area-inset-top)",
@@ -83,12 +97,10 @@ export default function AddAddressModal({ userId }) {
             aria-modal="true"
             aria-labelledby="add-address-title"
             className="
-              flex w-full flex-col
-              h-full max-h-[100dvh]
+              flex h-full w-full min-h-0 flex-col
+              overflow-hidden
               bg-[#FAFBFA]
               shadow-2xl
-              overflow-hidden
-              rounded-none
               sm:h-auto
               sm:max-h-[90dvh]
               sm:max-w-[680px]
@@ -96,15 +108,8 @@ export default function AddAddressModal({ userId }) {
             "
             onClick={(event) => event.stopPropagation()}
           >
-            {/* Modal Header */}
-            <div
-              className="
-              flex shrink-0 items-center justify-between
-              border-b border-gray-100
-              px-5 py-4
-              sm:px-7 sm:py-5
-            "
-            >
+            {/* Header */}
+            <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-5 py-4 sm:px-7 sm:py-5">
               <h2
                 id="add-address-title"
                 className="text-base font-bold text-gray-900 sm:text-xl"
@@ -115,23 +120,18 @@ export default function AddAddressModal({ userId }) {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="
-                  flex h-9 w-9 items-center justify-center
-                  rounded-full text-gray-500
-                  transition hover:bg-gray-100 hover:text-gray-900
-                "
+                className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-900"
                 aria-label="بستن مودال"
               >
                 <X size={21} />
               </button>
             </div>
 
-            {/* Modal Body */}
+            {/* Body */}
             <div
               className="
                 min-h-0 flex-1
                 overflow-y-auto overscroll-contain
-                touch-pan-y
                 px-4 py-5
                 sm:px-7 sm:py-7
               "

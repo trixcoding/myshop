@@ -5,7 +5,8 @@ import { getProducts } from "./products";
 const formatPrice = (price) =>
   new Intl.NumberFormat("fa-IR").format(Number(price || 0));
 
-export default async function ProductsPage() {
+export default async function ProductsPage({ searchParams }) {
+  const { query } = await searchParams;
   const products = await getProducts();
 
   if (!products?.length) {
@@ -45,6 +46,9 @@ export default async function ProductsPage() {
 
             <span className="text-[9px] tracking-widest text-[#999]">
               EST. 2026
+            </span>
+            <span className="text-[9px] tracking-widest text-[#999]">
+              Query : {query}
             </span>
           </div>
 

@@ -3,26 +3,20 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import SearchInput from "./Search";
+import { useRouter } from "next/navigation";
 
 import {
   Headset,
   Shirt,
   Menu,
   X,
-  House,
-  ShoppingBag,
   ShoppingCart,
   LayoutDashboard,
   ChevronLeft,
+  Search,
 } from "lucide-react";
 
 const navigation = [
-  {
-    title: "صفحه اصلی",
-    href: "/",
-    icon: House,
-  },
   {
     title: "محصولات",
     href: "/products",
@@ -41,17 +35,18 @@ const navigation = [
 ];
 
 export default function Header() {
+  const router = useRouter();
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [query, setQuery] = useState("");
 
   const closeMenu = () => setMenuOpen(false);
 
-  // Client Mount
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Escape + Body Scroll Lock
   useEffect(() => {
     if (!menuOpen) return;
 
@@ -73,6 +68,18 @@ export default function Header() {
     };
   }, [menuOpen]);
 
+  function handleSearch(event) {
+    event.preventDefault();
+
+    const value = query.trim();
+
+    if (!value) return;
+
+    closeMenu();
+
+    router.push(`/products?query=${encodeURIComponent(value)}`);
+  }
+
   return (
     <header
       dir="rtl"
@@ -80,7 +87,6 @@ export default function Header() {
     >
       {/* Background Layer */}
       <div className="absolute inset-0 z-0">
-        {/* Poster */}
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{
@@ -88,7 +94,6 @@ export default function Header() {
           }}
         />
 
-        {/* Background Video */}
         <video
           autoPlay
           muted
@@ -102,41 +107,16 @@ export default function Header() {
           <source src="/heroo.mp4" type="video/mp4" />
         </video>
 
-        {/* Dark Overlay */}
         <div className="absolute inset-0 bg-black/25" />
 
-        {/* Gradient */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/50" />
       </div>
 
       {/* Header Content */}
       <div className="relative z-10 h-full">
-        {/* Navigation */}
         <nav className="relative z-20 flex h-20 items-center justify-between px-5 sm:h-24 sm:px-10 lg:px-16">
           {/* Right Navigation */}
-          <div className="flex items-center gap-6 lg:gap-9">
-            {/* Products */}
-            <Link
-              href="/products"
-              prefetch
-              className="group hidden items-center gap-2.5 text-sm sm:flex"
-            >
-              <Shirt
-                size={22}
-                strokeWidth={1.5}
-                className="transition-transform duration-300 group-hover:-translate-y-0.5"
-              />
-
-              <span className="transition-opacity group-hover:opacity-65">
-                محصولات
-              </span>
-            </Link>
-
-            {/* Desktop Search */}
-            <div className="hidden w-56 lg:block xl:w-64">
-              <SearchInput />
-            </div>
-          </div>
+          <div className="flex items-center gap-6 lg:gap-9"></div>
 
           {/* Brand Logo */}
           <Link
@@ -150,7 +130,6 @@ export default function Header() {
 
           {/* Left Navigation */}
           <div className="flex items-center gap-3 sm:gap-5 lg:gap-7">
-            {/* Divider */}
             <span className="hidden h-6 w-px bg-white/40 sm:block" />
 
             {/* Mobile Menu */}
@@ -178,11 +157,6 @@ export default function Header() {
             </button>
           </div>
         </nav>
-
-        {/* Mobile Search */}
-        <div className="relative z-10 mx-5 mt-3 sm:hidden">
-          <SearchInput />
-        </div>
 
         {/* Gender Categories */}
         <div
@@ -271,8 +245,38 @@ export default function Header() {
                 </button>
               </div>
 
+              {/* Search */}
+              <form onSubmit={handleSearch} role="search" className="mt-9">
+                <div className="flex items-center gap-3 rounded-xl border border-white/20 bg-white/5 px-4 transition-colors focus-within:border-white/60">
+                  <Search
+                    size={20}
+                    strokeWidth={1.5}
+                    className="shrink-0 text-white/60"
+                  />
+
+                  <input
+                    type="text"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="جستجوی محصولات..."
+                    aria-label="جستجوی محصولات"
+                    tabIndex={menuOpen ? 0 : -1}
+                    className="h-14 min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/45"
+                  />
+
+                  <button
+                    type="submit"
+                    tabIndex={menuOpen ? 0 : -1}
+                    disabled={!query.trim()}
+                    className="text-sm text-white/75 transition-opacity hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    جستجو
+                  </button>
+                </div>
+              </form>
+
               {/* Drawer Navigation */}
-              <nav aria-label="لینک‌های اصلی" className="mt-12 flex flex-col">
+              <nav aria-label="لینک‌های اصلی" className="mt-8 flex flex-col">
                 {navigation.map((item) => {
                   const Icon = item.icon;
 

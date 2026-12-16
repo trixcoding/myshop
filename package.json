@@ -15,8 +15,8 @@
     "next": "16.5.0",
     "next-persian-fonts": "^1.5.0",
     "react": "19.3.1",
+    "react-date-object": "^2.1.9",
     "react-dom": "19.3.1",
-    "react-multi-date-picker": "^4.5.2",
     "react-zoom-pan-pinch": "^4.4.0",
     "sonner": "^2.0.8"
   },
