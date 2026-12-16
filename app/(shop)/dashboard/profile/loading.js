@@ -1,4 +1,4 @@
-export function LoadingSkeleton() {
+export default function LoadingSkeleton() {
   const hangers = [
     {
       color: "var(--color-brand-burgundy)",
