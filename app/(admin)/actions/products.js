@@ -248,10 +248,12 @@ export async function getProductFilterOptions() {
       ORDER BY name ASC;
     `,
 
-    sql`
-      SELECT id, name, slug
-      FROM categories
-      ORDER BY name ASC;
+    sql` SELECT
+    id,
+    name,
+    size_type
+  FROM categories
+  ORDER BY name ASC
     `,
   ]);
 

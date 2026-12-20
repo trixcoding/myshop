@@ -1,6 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useActionState,
+  startTransition,
+} from "react";
+
+import { createProductAction } from "./add/actions";
+
 import {
   X,
   ImagePlus,
@@ -12,17 +22,21 @@ import {
   FileText,
   Check,
   AlertCircle,
-  Image as ImageIcon,
   RotateCcw,
-  Tag,
   Layers3,
   WashingMachine,
+  Sparkles,
+  RefreshCw,
 } from "lucide-react";
+
+// ==========================================
+// Constants
+// ==========================================
 
 const sizeProfiles = {
   alpha: ["XS", "S", "M", "L", "XL", "XXL", "XXXL"],
   numeric: ["28", "30", "32", "34", "36", "38", "40", "42"],
-  shoe: ["36", "37", "38", "39", "40", "41", "42", "43", "44","45"],
+  shoe: ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45"],
   free: ["FREE"],
   none: ["ONE_SIZE"],
 };
@@ -35,12 +49,122 @@ const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 const inputClass =
   "w-full min-w-0 rounded-xl border border-gray-200 bg-white px-4 py-3.5 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 hover:border-gray-300 focus:border-brand-green focus:ring-4 focus:ring-brand-green/10";
 
+const genderCodes = {
+  men: "MEN",
+  women: "WOMEN",
+  unisex: "UNISEX",
+};
+
+// ==========================================
+// SKU Generator
+// ==========================================
+
+const persianToEnglish = {
+  ا: "a",
+  آ: "a",
+  أ: "a",
+  إ: "e",
+  ب: "b",
+  پ: "p",
+  ت: "t",
+  ث: "s",
+  ج: "j",
+  چ: "ch",
+  ح: "h",
+  خ: "kh",
+  د: "d",
+  ذ: "z",
+  ر: "r",
+  ز: "z",
+  ژ: "zh",
+  س: "s",
+  ش: "sh",
+  ص: "s",
+  ض: "z",
+  ط: "t",
+  ظ: "z",
+  ع: "a",
+  غ: "gh",
+  ف: "f",
+  ق: "gh",
+  ک: "k",
+  گ: "g",
+  ل: "l",
+  م: "m",
+  ن: "n",
+  و: "v",
+  ه: "h",
+  ی: "y",
+  ئ: "y",
+  ء: "",
+  " ": "-",
+};
+
+function skuToken(value, fallback = "ITEM") {
+  const normalized = String(value || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[آأإ]/g, "ا")
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/[۰-۹]/g, (char) => "۰۱۲۳۴۵۶۷۸۹".indexOf(char).toString())
+    .replace(/[٠-٩]/g, (char) => "٠١٢٣٤٥٦٧٨٩".indexOf(char).toString());
+
+  const result = Array.from(normalized)
+    .map((char) => persianToEnglish[char] ?? char)
+    .join("")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 20)
+    .replace(/-+$/g, "");
+
+  return result || fallback;
+}
+
+function generateSku({ brand, category, product, color, gender, size }) {
+  return [
+    skuToken(brand, "BRAND"),
+    skuToken(category, "CATEGORY"),
+    skuToken(product, "PRODUCT"),
+    skuToken(color, "COLOR"),
+    genderCodes[gender] || "UNISEX",
+    skuToken(size, "SIZE"),
+  ].join("-");
+}
+
+// ==========================================
+// Main Component
+// ==========================================
+
 export default function AddProductForm({ categories = [], brands = [] }) {
+  // Main fields
+  const [brandId, setBrandId] = useState("");
   const [categoryId, setCategoryId] = useState("");
+  const [productName, setProductName] = useState("");
+  const [color, setColor] = useState("");
+  const [gender, setGender] = useState("");
+
+  // Variants
   const [variants, setVariants] = useState([]);
+
+  // Images
   const [images, setImages] = useState([]);
   const [previewImages, setPreviewImages] = useState([]);
   const [imageError, setImageError] = useState("");
+
+  // Server Action
+  const [state, formAction, isPending] = useActionState(createProductAction, {
+    success: false,
+    message: "",
+  });
+
+  const formRef = useRef(null);
+
+  // Selected entities
+  const selectedBrand = brands.find((item) => String(item.id) === brandId);
 
   const selectedCategory = categories.find(
     (item) => String(item.id) === categoryId,
@@ -53,12 +177,92 @@ export default function AddProductForm({ categories = [], brands = [] }) {
     [sizeType],
   );
 
+  // ==========================================
+  // SKU generation
+  // ==========================================
+
+  function getGeneratedSku(size) {
+    return generateSku({
+      brand: selectedBrand?.name,
+      category: selectedCategory?.name,
+      product: productName,
+      color,
+      gender,
+      size,
+    });
+  }
+
+  // Update automatic SKUs when product information changes.
+  // Manually edited SKUs are preserved.
+
+  useEffect(() => {
+    setVariants((current) => {
+      let changed = false;
+
+      const updated = current.map((variant) => {
+        if (variant.skuEdited) {
+          return variant;
+        }
+
+        const newSku = getGeneratedSku(variant.size);
+
+        if (newSku === variant.sku) {
+          return variant;
+        }
+
+        changed = true;
+
+        return {
+          ...variant,
+          sku: newSku,
+        };
+      });
+
+      return changed ? updated : current;
+    });
+  }, [
+    brandId,
+    categoryId,
+    productName,
+    color,
+    gender,
+    selectedBrand?.name,
+    selectedCategory?.name,
+  ]);
+
+  // ==========================================
+  // Stock
+  // ==========================================
+
   const totalStock = variants.reduce(
     (total, variant) => total + (Number(variant.stock) || 0),
     0,
   );
 
-  // Create and cleanup image previews
+  // ==========================================
+  // Successful submission reset
+  // ==========================================
+
+  useEffect(() => {
+    if (!state.success || !state.productId) return;
+
+    formRef.current?.reset();
+
+    setBrandId("");
+    setCategoryId("");
+    setProductName("");
+    setColor("");
+    setGender("");
+
+    setVariants([]);
+    setImages([]);
+    setImageError("");
+  }, [state.success, state.productId]);
+
+  // ==========================================
+  // Image previews
+  // ==========================================
+
   useEffect(() => {
     const urls = images.map((file) => URL.createObjectURL(file));
 
@@ -69,7 +273,10 @@ export default function AddProductForm({ categories = [], brands = [] }) {
     };
   }, [images]);
 
-  // Toggle size
+  // ==========================================
+  // Variant management
+  // ==========================================
+
   function toggleSize(size) {
     setVariants((current) => {
       const exists = current.some((variant) => variant.size === size);
@@ -83,22 +290,45 @@ export default function AddProductForm({ categories = [], brands = [] }) {
         {
           size,
           stock: 0,
-          sku: "",
+          sku: getGeneratedSku(size),
+          skuEdited: false,
         },
       ];
     });
   }
 
-  // Update variant
   function updateVariant(size, field, value) {
     setVariants((current) =>
+      current.map((variant) => {
+        if (variant.size !== size) return variant;
+
+        return {
+          ...variant,
+          [field]: value,
+          ...(field === "sku" ? { skuEdited: true } : {}),
+        };
+      }),
+    );
+  }
+
+  function resetSku(size) {
+    setVariants((current) =>
       current.map((variant) =>
-        variant.size === size ? { ...variant, [field]: value } : variant,
+        variant.size === size
+          ? {
+              ...variant,
+              sku: getGeneratedSku(size),
+              skuEdited: false,
+            }
+          : variant,
       ),
     );
   }
 
+  // ==========================================
   // Image selection
+  // ==========================================
+
   function handleImages(event) {
     const files = Array.from(event.target.files || []);
 
@@ -131,72 +361,115 @@ export default function AddProductForm({ categories = [], brands = [] }) {
       return [...current, ...validFiles.slice(0, remaining)];
     });
 
-    if (error) setImageError(error);
+    if (error) {
+      setImageError(error);
+    }
 
     event.target.value = "";
   }
 
-  // Remove image
   function removeImage(index) {
     setImages((current) => current.filter((_, i) => i !== index));
   }
 
+  // ==========================================
   // Reset form
-  function resetForm(event) {
-    event.preventDefault();
+  // ==========================================
 
-    event.currentTarget.form?.reset();
+  function resetForm() {
+    formRef.current?.reset();
 
+    setBrandId("");
     setCategoryId("");
+    setProductName("");
+    setColor("");
+    setGender("");
+
     setVariants([]);
     setImages([]);
     setImageError("");
   }
 
-  // Submit placeholder
+  // ==========================================
+  // Submit
+  // ==========================================
+
   function handleSubmit(event) {
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
-    console.log({
-      name: formData.get("name"),
-      brandId: formData.get("brandId"),
-      categoryId,
-      gender: formData.get("gender"),
-      color: formData.get("color"),
-      price: formData.get("price"),
-      compareAtPrice: formData.get("compareAtPrice"),
-      variants,
-      images,
 
-      // Product Description
-      description: formData.get("description"),
-      about: formData.get("about"),
-      fit: formData.get("fit"),
-
-      // Washing & Care Instructions
-      washingMethod: formData.get("washingMethod"),
-      washingTemperature: formData.get("washingTemperature"),
-      dryingMethod: formData.get("dryingMethod"),
-      ironingMethod: formData.get("ironingMethod"),
-      careDos: formData.get("careDos"),
-      careDonts: formData.get("careDonts"),
-      careNotes: formData.get("careNotes"),
+    startTransition(() => {
+      formAction(formData);
     });
   }
 
+  // ==========================================
+  // Render
+  // ==========================================
+
   return (
     <form
+      ref={formRef}
       onSubmit={handleSubmit}
       dir="rtl"
-      className="mx-auto w-full max-w-5xl space-y-5 pb-28 text-gray-900 sm:space-y-7 sm:pb-8"
+      className="mx-auto w-full min-w-0 max-w-5xl space-y-5 overflow-x-clip px-3 pb-28 pt-3 text-gray-900 sm:space-y-7 sm:px-5 sm:pb-8 sm:pt-5"
     >
-      {/* Header */}
+      <input
+        type="hidden"
+        name="variants"
+        value={JSON.stringify(
+          variants.map(({ size, stock, sku }) => ({
+            size,
+            stock,
+            sku,
+          })),
+        )}
+      />
 
-      <header className="flex items-center justify-between gap-3">
+      <input type="hidden" name="imageCount" value={images.length} />
+
+      {/* ====================================== */}
+      {/* Server response */}
+      {/* ====================================== */}
+
+      {state.message && (
+        <div
+          role={state.success ? "status" : "alert"}
+          className={`rounded-2xl border p-4 text-sm font-medium leading-7 ${
+            state.success
+              ? "border-brand-green/20 bg-brand-green/5 text-brand-green"
+              : "border-brand-burgundy/20 bg-brand-bburgundy/5 text-brand-burgundy"
+          }`}
+        >
+          <div className="flex items-start gap-2">
+            {state.success ? (
+              <Check size={19} className="mt-1 shrink-0" />
+            ) : (
+              <AlertCircle size={19} className="mt-1 shrink-0" />
+            )}
+
+            <div className="min-w-0">
+              <p>{state.message}</p>
+
+              {state.productId && (
+                <p className="mt-1 text-xs opacity-70">
+                  شناسه محصول: {state.productId}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ====================================== */}
+      {/* Header */}
+      {/* ====================================== */}
+
+      <header className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="mb-2 flex items-center gap-2 text-xs font-medium text-brand-green">
-            <Package size={15} />
+            <Package size={16} />
             <span>مدیریت محصولات</span>
           </div>
 
@@ -215,7 +488,9 @@ export default function AddProductForm({ categories = [], brands = [] }) {
         </div>
       </header>
 
-      {/* Basic Information */}
+      {/* ====================================== */}
+      {/* 01 - Basic information */}
+      {/* ====================================== */}
 
       <Section
         icon={<Package size={19} />}
@@ -230,6 +505,8 @@ export default function AddProductForm({ categories = [], brands = [] }) {
               type="text"
               required
               maxLength={200}
+              value={productName}
+              onChange={(e) => setProductName(e.target.value)}
               placeholder="مثلاً Essentials Hoodie"
               className={inputClass}
             />
@@ -239,7 +516,8 @@ export default function AddProductForm({ categories = [], brands = [] }) {
             <select
               name="brandId"
               required
-              defaultValue=""
+              value={brandId}
+              onChange={(e) => setBrandId(e.target.value)}
               className={inputClass}
             >
               <option value="" disabled>
@@ -259,8 +537,8 @@ export default function AddProductForm({ categories = [], brands = [] }) {
               name="categoryId"
               required
               value={categoryId}
-              onChange={(event) => {
-                setCategoryId(event.target.value);
+              onChange={(e) => {
+                setCategoryId(e.target.value);
                 setVariants([]);
               }}
               className={inputClass}
@@ -279,12 +557,14 @@ export default function AddProductForm({ categories = [], brands = [] }) {
             <select
               name="gender"
               required
-              defaultValue=""
+              value={gender}
+              onChange={(e) => setGender(e.target.value)}
               className={inputClass}
             >
               <option value="" disabled>
                 انتخاب جنسیت
               </option>
+
               <option value="men">مردانه</option>
               <option value="women">زنانه</option>
               <option value="unisex">یونیسکس</option>
@@ -293,7 +573,9 @@ export default function AddProductForm({ categories = [], brands = [] }) {
         </div>
       </Section>
 
-      {/* Color */}
+      {/* ====================================== */}
+      {/* 02 - Color */}
+      {/* ====================================== */}
 
       <Section
         icon={<Palette size={19} />}
@@ -307,13 +589,17 @@ export default function AddProductForm({ categories = [], brands = [] }) {
             type="text"
             required
             maxLength={50}
-            placeholder="مثلاً زرشکی"
+            value={color}
+            onChange={(e) => setColor(e.target.value)}
+            placeholder="مثلاً Black یا مشکی"
             className={inputClass}
           />
         </Field>
       </Section>
 
-      {/* Price */}
+      {/* ====================================== */}
+      {/* 03 - Price */}
+      {/* ====================================== */}
 
       <Section
         icon={<Banknote size={19} />}
@@ -352,7 +638,9 @@ export default function AddProductForm({ categories = [], brands = [] }) {
         </div>
       </Section>
 
-      {/* Sizes */}
+      {/* ====================================== */}
+      {/* 04 - Sizes and stock */}
+      {/* ====================================== */}
 
       <Section
         icon={<Ruler size={19} />}
@@ -414,7 +702,9 @@ export default function AddProductForm({ categories = [], brands = [] }) {
             {variants.length > 0 && (
               <div className="mt-6 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold">مدیریت موجودی سایزها</h3>
+                  <h3 className="text-sm font-bold">
+                    مدیریت موجودی و SKU سایزها
+                  </h3>
 
                   <span className="text-xs text-gray-400">
                     {variants.length} مورد
@@ -434,7 +724,7 @@ export default function AddProductForm({ categories = [], brands = [] }) {
                       <button
                         type="button"
                         onClick={() => toggleSize(variant.size)}
-                        className="flex h-9 w-9 items-center justify-center rounded-xl text-brand-burgundy transition hover:bg-brand-burgundy/10"
+                        className="flex h-10 w-10 items-center justify-center rounded-xl text-brand-burgundy transition hover:bg-brand-burgundy/10"
                         aria-label={`حذف سایز ${variant.size}`}
                       >
                         <Trash2 size={17} />
@@ -469,19 +759,57 @@ export default function AddProductForm({ categories = [], brands = [] }) {
                           type="text"
                           maxLength={100}
                           dir="ltr"
+                          autoComplete="off"
+                          spellCheck={false}
                           aria-label={`SKU ${variant.size}`}
                           value={variant.sku}
                           onChange={(event) =>
                             updateVariant(
                               variant.size,
                               "sku",
-                              event.target.value,
+                              event.target.value.toUpperCase(),
                             )
                           }
-                          placeholder="SKU"
-                          className={inputClass}
+                          placeholder="AUTO SKU"
+                          className={`${inputClass} text-xs font-mono tracking-wide`}
                         />
                       </Field>
+                    </div>
+
+                    {/* SKU status and reset */}
+
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 text-[11px]">
+                        {variant.skuEdited ? (
+                          <>
+                            <AlertCircle
+                              size={13}
+                              className="text-brand-burgundy"
+                            />
+                            <span className="text-brand-burgundy">
+                              ویرایش دستی SKU
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <Sparkles size={13} className="text-brand-green" />
+                            <span className="text-brand-green">
+                              تولید خودکار SKU
+                            </span>
+                          </>
+                        )}
+                      </div>
+
+                      {variant.skuEdited && (
+                        <button
+                          type="button"
+                          onClick={() => resetSku(variant.size)}
+                          className="flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-brand-green transition hover:bg-brand-green/10"
+                        >
+                          <RefreshCw size={13} />
+                          بازگشت به خودکار
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -501,6 +829,7 @@ export default function AddProductForm({ categories = [], brands = [] }) {
                     <strong className="text-2xl font-black tabular-nums">
                       {totalStock.toLocaleString("fa-IR")}
                     </strong>
+
                     <span className="mr-1 text-xs text-white/70">عدد</span>
                   </div>
                 </div>
@@ -516,7 +845,9 @@ export default function AddProductForm({ categories = [], brands = [] }) {
         )}
       </Section>
 
-      {/* Images */}
+      {/* ====================================== */}
+      {/* 05 - Images */}
+      {/* ====================================== */}
 
       <Section
         icon={<ImagePlus size={19} />}
@@ -580,7 +911,7 @@ export default function AddProductForm({ categories = [], brands = [] }) {
                 <button
                   type="button"
                   onClick={() => removeImage(index)}
-                  className="absolute left-2 top-2 flex h-9 w-9 items-center justify-center rounded-xl bg-white text-brand-burgundy shadow-md transition hover:bg-brand-burgundy hover:text-white"
+                  className="absolute left-2 top-2 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-brand-burgundy shadow-md transition hover:bg-brand-burgundy hover:text-white"
                   aria-label="حذف تصویر"
                 >
                   <X size={17} />
@@ -591,7 +922,9 @@ export default function AddProductForm({ categories = [], brands = [] }) {
         )}
       </Section>
 
-      {/* Description */}
+      {/* ====================================== */}
+      {/* 06 - Description */}
+      {/* ====================================== */}
 
       <Section
         icon={<FileText size={19} />}
@@ -620,19 +953,30 @@ export default function AddProductForm({ categories = [], brands = [] }) {
             />
           </Field>
 
-          <Field label="نوع فیت">
+          <Field label="قواره لباس">
             <select name="fit" defaultValue="" className={inputClass}>
-              <option value="">انتخاب نوع فیت</option>
-              <option value="oversized">Oversized</option>
-              <option value="regular">Regular</option>
-              <option value="slim">Slim</option>
-              <option value="relaxed">Relaxed</option>
+              <option value="">انتخاب قواره لباس</option>
+
+              <option value="oversized">لش (قواره بزرگ و گشاد)</option>
+
+              <option value="regular">استاندارد (قواره معمولی)</option>
+
+              <option value="slim">جذب (قواره اندامی)</option>
+
+              <option value="relaxed">آزاد (راحت و کمی گشاد)</option>
             </select>
           </Field>
+
+          <p className="text-[11px] leading-5 text-gray-400">
+            قواره لباس مشخص می‌کند لباس نسبت به فرم معمول بدن چقدر تنگ یا آزاد
+            طراحی شده است.
+          </p>
         </div>
       </Section>
 
-      {/* Care Instructions */}
+      {/* ====================================== */}
+      {/* 07 - Care instructions */}
+      {/* ====================================== */}
 
       <Section
         icon={<WashingMachine size={19} />}
@@ -644,9 +988,13 @@ export default function AddProductForm({ categories = [], brands = [] }) {
           <Field label="روش شست‌وشو">
             <select name="washingMethod" defaultValue="" className={inputClass}>
               <option value="">انتخاب روش شست‌وشو</option>
+
               <option value="machine">شست‌وشو با ماشین لباسشویی</option>
+
               <option value="hand">شست‌وشو با دست</option>
+
               <option value="dry-clean">خشکشویی</option>
+
               <option value="no-wash">عدم شست‌وشو</option>
             </select>
           </Field>
@@ -668,6 +1016,7 @@ export default function AddProductForm({ categories = [], brands = [] }) {
           <Field label="نحوه خشک‌کردن">
             <select name="dryingMethod" defaultValue="" className={inputClass}>
               <option value="">انتخاب روش خشک‌کردن</option>
+
               <option value="shade">خشک‌کردن در سایه</option>
               <option value="flat">خشک‌کردن روی سطح صاف</option>
               <option value="hanger">آویزان کردن</option>
@@ -679,6 +1028,7 @@ export default function AddProductForm({ categories = [], brands = [] }) {
           <Field label="نحوه اتوکشی">
             <select name="ironingMethod" defaultValue="" className={inputClass}>
               <option value="">انتخاب روش اتوکشی</option>
+
               <option value="low">حرارت کم</option>
               <option value="medium">حرارت متوسط</option>
               <option value="high">حرارت زیاد</option>
@@ -723,14 +1073,17 @@ export default function AddProductForm({ categories = [], brands = [] }) {
         </div>
       </Section>
 
+      {/* ====================================== */}
       {/* Footer */}
+      {/* ====================================== */}
 
       <div className="sticky bottom-0 z-20 -mx-4 border-t border-gray-200 bg-white/95 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-xl sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:pb-0 sm:backdrop-blur-none">
         <div className="mx-auto flex max-w-5xl gap-3">
           <button
             type="button"
-            onClick={(event) => resetForm(event)}
-            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-sm font-bold text-gray-600 transition hover:bg-gray-50 sm:flex-none sm:px-6"
+            onClick={resetForm}
+            disabled={isPending}
+            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-sm font-bold text-gray-600 transition hover:bg-gray-50 disabled:opacity-50 sm:flex-none sm:px-6"
           >
             <RotateCcw size={16} />
             پاک کردن
@@ -739,16 +1092,33 @@ export default function AddProductForm({ categories = [], brands = [] }) {
           <button
             type="submit"
             disabled={
+              isPending ||
+              !brandId ||
               !categoryId ||
+              !productName.trim() ||
+              !color.trim() ||
+              !gender ||
               variants.length === 0 ||
               variants.some(
-                (item) => !Number.isSafeInteger(item.stock) || item.stock < 0,
+                (item) =>
+                  !Number.isSafeInteger(item.stock) ||
+                  item.stock < 0 ||
+                  !item.sku.trim(),
               )
             }
             className="flex h-12 flex-[2] items-center justify-center gap-2 rounded-xl bg-brand-green px-5 text-sm font-bold text-white shadow-lg shadow-brand-green/15 transition hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none sm:flex-none sm:px-10"
           >
-            <Check size={18} />
-            ثبت محصول
+            {isPending ? (
+              <>
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                در حال ثبت محصول...
+              </>
+            ) : (
+              <>
+                <Check size={18} />
+                ثبت محصول
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -756,13 +1126,15 @@ export default function AddProductForm({ categories = [], brands = [] }) {
   );
 }
 
-// Section component
+// ==========================================
+// Section Component
+// ==========================================
 
 function Section({ icon, title, description, number, children }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm shadow-gray-200/30">
-      <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-4 sm:px-6 sm:py-5">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-green/10 text-brand-green">
+    <section className="min-w-0 overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm shadow-gray-200/30 transition-shadow duration-200 hover:shadow-md hover:shadow-gray-200/40">
+      <div className="flex min-w-0 items-center gap-3 border-b border-gray-100 px-3.5 py-4 sm:px-6 sm:py-5">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-green/10 text-brand-green sm:h-11 sm:w-11">
           {icon}
         </div>
 
@@ -783,20 +1155,24 @@ function Section({ icon, title, description, number, children }) {
         </div>
       </div>
 
-      <div className="p-4 sm:p-6">{children}</div>
+      <div className="min-w-0 space-y-4 p-3.5 sm:space-y-5 sm:p-6">
+        {children}
+      </div>
     </section>
   );
 }
 
-// Field component
+// ==========================================
+// Field Component
+// ==========================================
 
 function Field({ label, required, children }) {
   return (
     <label className="block min-w-0 space-y-2">
-      <span className="block text-xs font-bold text-gray-700 sm:text-sm">
+      <span className="flex flex-wrap items-center gap-1 text-xs font-bold text-gray-700 sm:text-sm">
         {label}
 
-        {required && <span className="mr-1 text-brand-burgundy">*</span>}
+        {required && <span className="text-brand-burgundy">*</span>}
       </span>
 
       {children}
