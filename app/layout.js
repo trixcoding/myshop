@@ -3,10 +3,11 @@ import "./globals.css";
 import { Toaster } from "sonner";
 
 export const metadata = {
-  title: "Brand | Luxury Fashion",
-  description: "فروشگاه آنلاین پوشاک زنانه و مردانه",
+  title: "47061020",
+  other: {
+    enamad: "47061020",
+  },
 };
-
 export default function RootLayout({ children }) {
   return (
     <html lang="fa" dir="rtl" className={`${estedad.className} antialiased`}>
