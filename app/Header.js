@@ -112,6 +112,8 @@ function MonowearLogo({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      {/* Iconic Signature Dot */}
+      <circle cx="415" cy="48" r="5" className={dotColor} />
     </svg>
   );
 }
@@ -131,6 +133,18 @@ export default function Header({ categories = [] }) {
 
   useEffect(() => {
     setMounted(true);
+    setMenuOpen(false);
+    setProductsOpen(false);
+    document.body.style.overflow = "";
+
+    const handlePageShow = () => {
+      setMenuOpen(false);
+      setProductsOpen(false);
+      document.body.style.overflow = "";
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
   }, []);
 
   useEffect(() => {
@@ -292,8 +306,8 @@ export default function Header({ categories = [] }) {
             <div
               className={`fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm transition-opacity duration-500 ${
                 menuOpen
-                  ? "pointer-events-auto opacity-100"
-                  : "pointer-events-none opacity-0"
+                  ? "pointer-events-auto visible opacity-100"
+                  : "pointer-events-none invisible opacity-0"
               }`}
               aria-hidden="true"
             >
@@ -311,10 +325,10 @@ export default function Header({ categories = [] }) {
               id="mobile-menu"
               aria-label="منوی اصلی"
               aria-hidden={!menuOpen}
-              className={`fixed inset-y-0 right-0 z-[10000] flex w-full max-w-[420px] flex-col bg-brand-burgundy px-7 py-7 text-[#F3F5F4] shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-10 ${
+              className={`fixed inset-y-0 right-0 z-[10000] flex w-full max-w-[420px] flex-col bg-brand-burgundy px-7 py-7 text-[#F3F5F4] shadow-2xl will-change-transform [backface-visibility:hidden] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-10 ${
                 menuOpen
-                  ? "translate-x-0"
-                  : "pointer-events-none translate-x-full"
+                  ? "visible translate-x-0"
+                  : "pointer-events-none invisible translate-x-full"
               }`}
             >
               {/* Drawer Header */}

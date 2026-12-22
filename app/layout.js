@@ -8,10 +8,15 @@ export const metadata = {
     enamad: "47061020",
   },
 };
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="fa" dir="rtl" className={`${estedad.className} antialiased`}>
-      <body className="min-h-screen flex flex-col">
+    <html
+      lang="fa"
+      dir="rtl"
+      className={`${estedad.className} antialiased scroll-smooth`}
+    >
+      <body className="flex min-h-screen flex-col overflow-x-clip">
         {children}
         <Toaster
           position="top-center"
