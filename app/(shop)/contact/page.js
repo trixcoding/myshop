@@ -4,7 +4,6 @@ import {
   Send,
   MessageCircle,
   ArrowLeft,
-  Headphones,
   ShieldCheck,
   Globe2,
   Truck,
@@ -58,7 +57,7 @@ const benefits = [
     id: 3,
     title: "فیلتر پیش از عرضه",
     description:
-      "هیچ آیتمی بدون عبور از بررسی‌های مرحله‌به‌مرحله وارد monowear نمی‌شود؛ اصالت و سلامت کار پیش از ارسال تضمین می‌شود.",
+      "هیچ آیتمی بدون عبور از بررسی‌های مرحله‌به‌مرحله وارد مجموعه ما نمی‌شود؛ اصالت و سلامت کار پیش از ارسال تضمین می‌شود.",
     icon: ShieldCheck,
   },
   {
@@ -83,7 +82,6 @@ const benefits = [
     icon: Eye,
   },
 ];
-
 function MonowearLogo({ className = "h-5 sm:h-6" }) {
   return (
     <svg
@@ -154,6 +152,16 @@ function MonowearLogo({ className = "h-5 sm:h-6" }) {
   );
 }
 
+function SectionHeading({ children, className = "" }) {
+  return (
+    <h2
+      className={`flex flex-wrap items-center justify-center gap-2 text-center font-medium leading-relaxed text-[#1A1A1A] ${className}`}
+    >
+      {children}
+    </h2>
+  );
+}
+
 export default function ContactPage() {
   return (
     <main dir="rtl" className="min-h-screen bg-[#FAFBFA] text-[#1A1A1A]">
@@ -165,17 +173,7 @@ export default function ContactPage() {
           </div>
 
           <p className="mt-5 text-sm leading-8 text-[#646362]">
-            تیم پشتیبانی{" "}
-            <span className="font-semibold text-brand-green">ما</span> از طریق
-            راه‌های زیر به‌صورت مستقیم در تمامی مراحل خرید در کنار شماست؛ با{" "}
-            <span className="font-medium text-[#1E413C]">
-              بررسی تخصصی کیفیت
-            </span>
-            .
-          </p>
-
-          <p className="mt-2 text-xs leading-7 text-[#7A7F7C]">
-            انتخابی مطمئن و شفاف، از لحظه بررسی تا تحویل نهایی.
+            تیم پشتیبانی ما از طریق راه های زیر در کنار شماست.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-4 text-[11px] font-medium text-[#646362]">
@@ -285,17 +283,9 @@ export default function ContactPage() {
 
         {/* BRAND STORY & SOURCING PROCESS */}
         <section className="mx-auto mt-20 max-w-3xl border-y border-[#E9ECEA] py-16 text-center">
-          <h2 className="mt-4 flex flex-wrap items-center justify-center gap-2.5 text-2xl font-medium leading-relaxed text-[#1A1A1A] sm:text-3xl">
-            <span
-              className="h-px w-6 bg-brand-burgundy/50 sm:w-8"
-              aria-hidden="true"
-            />
+          <SectionHeading className="mt-4 text-xl sm:text-3xl">
             <span>انتخاب از میان شناخته شده ترین ها</span>
-            <span
-              className="h-px w-6 bg-brand-burgundy/50 sm:w-8"
-              aria-hidden="true"
-            />
-          </h2>
+          </SectionHeading>
 
           <p className="mt-6 text-sm leading-8 text-[#646362]">
             در{" "}
@@ -318,18 +308,10 @@ export default function ContactPage() {
         {/* BENEFITS */}
         <section className="mt-20">
           <div className="mb-10 text-center">
-            <h2 className="mt-3 flex flex-wrap items-center justify-center gap-2.5 text-xl font-medium tracking-tight text-[#1A1A1A] sm:text-2xl">
-              <span
-                className="h-px w-6 bg-brand-burgundy/50 sm:w-8"
-                aria-hidden="true"
-              />
-              <span>استانداردهایی فراتر از معمول, به سبک</span>
+            <SectionHeading className="mt-3 text-lg tracking-tight sm:text-2xl">
+              <span>استانداردهایی فراتر از معمول، به سبک</span>
               <MonowearLogo className="h-4 text-[#1E413C] sm:h-5" />
-              <span
-                className="h-px w-6 bg-brand-burgundy/50 sm:w-8"
-                aria-hidden="true"
-              />
-            </h2>
+            </SectionHeading>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -364,26 +346,12 @@ export default function ContactPage() {
             <PackageCheck size={22} strokeWidth={1.6} />
           </div>
 
-          <h2 className="mt-5 flex flex-wrap items-center justify-center gap-2.5 text-lg font-medium text-[#1A1A1A] sm:text-xl">
-            <span
-              className="h-px w-6 bg-brand-burgundy/50 sm:w-8"
-              aria-hidden="true"
-            />
-            <span>اعتماد شما، ارزشمندترین سرمایه ماست.</span>
-            <span
-              className="h-px w-6 bg-brand-burgundy/50 sm:w-8"
-              aria-hidden="true"
-            />
-          </h2>
-
-          <p className="mx-auto mt-3 max-w-lg text-xs leading-8 text-[#646362]">
-            از لحظه انتخاب مدل در چین تا رسیدن سفارش به دست شما، کیفیت و رضایت
-            شما اولویت اصلی{" "}
-            <span dir="ltr" className="font-semibold text-[#1E413C]">
-              MONOWEAR
-            </span>{" "}
-            است.
-          </p>
+          <SectionHeading className="mt-5 text-base sm:text-xl">
+            <span>
+              برای ما همه‌چیز با رضایت شما معنا پیدا می‌کند؛ چرا که اعتماد شما
+              ارزشمندترین سرمایه ماست.
+            </span>
+          </SectionHeading>
 
           <Link
             href="/products"
