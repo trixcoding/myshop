@@ -112,6 +112,8 @@ function MonowearLogo({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      {/* Iconic Signature Dot */}
+      <circle cx="415" cy="48" r="5" className={dotColor} />
     </svg>
   );
 }
@@ -134,11 +136,13 @@ export default function Header({ categories = [] }) {
     setMenuOpen(false);
     setProductsOpen(false);
     document.body.style.overflow = "";
+    document.documentElement.style.overflow = "";
 
     const handlePageShow = () => {
       setMenuOpen(false);
       setProductsOpen(false);
       document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
     };
 
     window.addEventListener("pageshow", handlePageShow);
@@ -154,12 +158,15 @@ export default function Header({ categories = [] }) {
       }
     };
 
-    const previousOverflow = document.body.style.overflow;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [menuOpen]);
@@ -299,10 +306,10 @@ export default function Header({ categories = [] }) {
       {/* Navigation Drawer Portal */}
       {mounted &&
         createPortal(
-          <>
+          <div dir="rtl" className="relative z-[9999]">
             {/* Overlay */}
             <div
-              className={`fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm transition-opacity duration-500 ${
+              className={`fixed inset-x-0 top-0 h-dvh min-h-dvh bg-black/65 backdrop-blur-sm transition-opacity duration-500 ${
                 menuOpen
                   ? "pointer-events-auto visible opacity-100"
                   : "pointer-events-none invisible opacity-0"
@@ -323,7 +330,7 @@ export default function Header({ categories = [] }) {
               id="mobile-menu"
               aria-label="منوی اصلی"
               aria-hidden={!menuOpen}
-              className={`fixed inset-y-0 right-0 z-[10000] flex w-full max-w-[420px] flex-col bg-brand-burgundy px-7 py-7 text-[#F3F5F4] shadow-2xl will-change-transform [backface-visibility:hidden] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-10 ${
+              className={`fixed right-0 top-0 z-[10000] flex h-dvh min-h-dvh w-full max-w-[420px] flex-col overflow-y-auto bg-brand-burgundy px-7 py-7 text-[#F3F5F4] shadow-2xl will-change-transform [backface-visibility:hidden] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-10 ${
                 menuOpen
                   ? "visible translate-x-0"
                   : "pointer-events-none invisible translate-x-full"
@@ -502,7 +509,7 @@ export default function Header({ categories = [] }) {
                 </Link>
               </div>
             </aside>
-          </>,
+          </div>,
           document.body,
         )}
     </header>
