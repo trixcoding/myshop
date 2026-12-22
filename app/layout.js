@@ -9,6 +9,13 @@ export const metadata = {
   },
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#5B202A",
+};
+
 export default function RootLayout({ children }) {
   return (
     <html
@@ -16,7 +23,7 @@ export default function RootLayout({ children }) {
       dir="rtl"
       className={`${estedad.className} antialiased scroll-smooth`}
     >
-      <body className="flex min-h-screen flex-col overflow-x-clip">
+      <body className="flex min-h-dvh flex-col overflow-x-clip">
         {children}
         <Toaster
           position="top-center"

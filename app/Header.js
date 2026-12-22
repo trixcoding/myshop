@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -103,6 +103,7 @@ export default function Header({ categories = [] }) {
   const [productsOpen, setProductsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [query, setQuery] = useState("");
+  const scrollYRef = useRef(0);
 
   const closeMenu = () => {
     setMenuOpen(false);
@@ -114,12 +115,18 @@ export default function Header({ categories = [] }) {
     setMenuOpen(false);
     setProductsOpen(false);
     document.body.style.overflow = "";
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.width = "";
     document.documentElement.style.overflow = "";
 
     const handlePageShow = () => {
       setMenuOpen(false);
       setProductsOpen(false);
       document.body.style.overflow = "";
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.width = "";
       document.documentElement.style.overflow = "";
     };
 
@@ -134,15 +141,29 @@ export default function Header({ categories = [] }) {
       if (event.key === "Escape") closeMenu();
     };
 
-    const prevBody = document.body.style.overflow;
-    const prevHtml = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
+    scrollYRef.current = window.scrollY;
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyPosition = document.body.style.position;
+    const prevBodyTop = document.body.style.top;
+    const prevBodyWidth = document.body.style.width;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+
     document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollYRef.current}px`;
+    document.body.style.width = "100%";
+
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = prevBody;
-      document.documentElement.style.overflow = prevHtml;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.position = prevBodyPosition;
+      document.body.style.top = prevBodyTop;
+      document.body.style.width = prevBodyWidth;
+      window.scrollTo(0, scrollYRef.current);
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [menuOpen]);
@@ -272,7 +293,7 @@ export default function Header({ categories = [] }) {
         createPortal(
           <>
             <div
-              className={`fixed inset-0 z-[9999] touch-none bg-black/75 transition-opacity duration-500 ${
+              className={`fixed -inset-y-24 inset-x-0 z-[9999] touch-none bg-black/75 transition-opacity duration-500 ${
                 menuOpen
                   ? "pointer-events-auto visible opacity-100"
                   : "pointer-events-none invisible opacity-0"
@@ -288,12 +309,21 @@ export default function Header({ categories = [] }) {
               />
             </div>
 
+            <div
+              aria-hidden="true"
+              className={`fixed top-0 right-0 z-[10000] h-[100dvh] min-h-dvh w-full max-w-[420px] bg-brand-burgundy transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                menuOpen
+                  ? "visible translate-x-0"
+                  : "pointer-events-none invisible translate-x-full"
+              }`}
+            />
+
             <aside
               id="mobile-menu"
               dir="rtl"
               aria-label="منوی اصلی"
               aria-hidden={!menuOpen}
-              className={`fixed inset-y-0 right-0 z-[10000] flex h-dvh w-full max-w-[420px] flex-col overflow-y-auto overscroll-contain bg-brand-burgundy px-7 py-7 text-[#F3F5F4] shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-10 ${
+              className={`fixed top-0 right-0 bottom-0 z-[10001] flex h-[100dvh] min-h-dvh w-full max-w-[420px] flex-col overflow-y-auto overscroll-contain bg-brand-burgundy px-7 pt-[calc(1.75rem+env(safe-area-inset-top))] pb-[calc(2.25rem+env(safe-area-inset-bottom))] text-[#F3F5F4] shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-10 ${
                 menuOpen
                   ? "visible translate-x-0"
                   : "pointer-events-none invisible translate-x-full"
