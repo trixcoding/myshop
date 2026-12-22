@@ -38,6 +38,7 @@ const contacts = [
     bg: "bg-[#1E413C]/10",
   },
 ];
+
 const benefits = [
   {
     id: 1,
@@ -57,14 +58,14 @@ const benefits = [
     id: 3,
     title: "فیلتر پیش از عرضه",
     description:
-      "هیچ آیتمی بدون عبور از بررسی‌های مرحله‌به‌مرحله وارد مجموعه ما نمی‌شود؛ اصالت و سلامت کار پیش از ارسال تضمین می‌شود.",
+      "هیچ آیتمی بدون عبور از بررسی‌های مرحله‌به‌مرحله وارد مجموعه نمی‌شود؛ اصالت و سلامت کار پیش از ارسال تضمین می‌شود.",
     icon: ShieldCheck,
   },
   {
     id: 4,
     title: "ارسال منظم و بی‌نقص",
     description:
-      "سفارش‌ها با بسته‌بندی متناسب با پوشاک، کاملاً سالم و با زمان‌بندی مشخص به سراسر کشور ارسال می‌شوند.",
+      "سفارش‌ها با بسته‌بندی متناسب با پوشاک، سالم و با زمان‌بندی مشخص به سراسر کشور ارسال می‌شوند.",
     icon: Truck,
   },
   {
@@ -82,6 +83,7 @@ const benefits = [
     icon: Eye,
   },
 ];
+
 function MonowearLogo({ className = "h-5 sm:h-6" }) {
   return (
     <svg
@@ -173,7 +175,7 @@ export default function ContactPage() {
           </div>
 
           <p className="mt-5 text-sm leading-8 text-[#646362]">
-            تیم پشتیبانی ما از طریق راه های زیر در کنار شماست.
+            تیم پشتیبانی ما از طریق راه‌های زیر در کنار شماست.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-4 text-[11px] font-medium text-[#646362]">
@@ -189,7 +191,7 @@ export default function ContactPage() {
 
             <span className="flex items-center gap-1.5 text-[#1E413C]">
               <HeartHandshake size={14} className="text-brand-burgundy" />
-              همراهی در مسیر خرید و تحویل مطمئن
+              همراهی تا تحویل مطمئن
             </span>
           </div>
         </section>
@@ -284,7 +286,7 @@ export default function ContactPage() {
         {/* BRAND STORY & SOURCING PROCESS */}
         <section className="mx-auto mt-20 max-w-3xl border-y border-[#E9ECEA] py-16 text-center">
           <SectionHeading className="mt-4 text-xl sm:text-3xl">
-            <span>انتخاب از میان شناخته شده ترین ها</span>
+            <span>انتخاب از میان شناخته‌شده‌ترین‌ها</span>
           </SectionHeading>
 
           <p className="mt-6 text-sm leading-8 text-[#646362]">
@@ -292,15 +294,15 @@ export default function ContactPage() {
             <span dir="ltr" className="font-semibold text-[#1E413C]">
               MONOWEAR
             </span>{" "}
-            هر محصول پیش از آن‌که وارد فروشگاه شود، یک مسیر تخصصی را طی می‌کند.
-            تیم ما بهترین پوشاک را در چین به‌صورت مستقیم آنالیز و انتخاب می‌کند
-            و از نظر جنس پارچه، دوخت، فینیشینگ و قواره، دقیقاً بر اساس استاندارد
-            برندهای مطرح جهانی بررسی می‌کند و سپس وارد کشور می‌شود.
+            هر محصول پیش از ورود به فروشگاه، یک مسیر تخصصی را طی می‌کند. تیم ما
+            بهترین پوشاک را در چین به‌صورت مستقیم آنالیز و انتخاب می‌کند و از
+            نظر جنس پارچه، دوخت، فینیشینگ و قواره، دقیقاً بر اساس استاندارد
+            برندهای مطرح جهانی می‌سنجد تا وارد کشور شود.
           </p>
 
           <p className="mt-4 text-sm leading-8 text-[#646362]">
             هدف ما عرضه انبوه و تکراری نیست؛ بلکه ساختن یک انتخاب مطمئن، خاص و
-            ماندگار است—جایی که کیفیت را نه فقط در عکس، بلکه از اولین لحظه لمس
+            ماندگار است—جایی که کیفیت را نه فقط در تصویر، بلکه از اولین لمس
             پارچه احساس کنید.
           </p>
         </section>
@@ -346,10 +348,11 @@ export default function ContactPage() {
             <PackageCheck size={22} strokeWidth={1.6} />
           </div>
 
-          <SectionHeading className="mt-5 text-base sm:text-xl">
+          <SectionHeading className="mt-5 text-base sm:text-2xl">
             <span>
-              اینجا همه‌چیز با رضایت شما معنا پیدا می‌کند؛ چرا که اعتماد شما
-              ارزشمندترین سرمایه ماست.
+              اینجا همه‌چیز با رضایت شما{" "}
+              <span className="whitespace-nowrap">معنا پیدا می‌کند</span>؛ چرا
+              که اعتماد شما ارزشمندترین سرمایه ماست.
             </span>
           </SectionHeading>
 
