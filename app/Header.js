@@ -366,7 +366,7 @@ export default function Header({ categories = [] }) {
                     type="text"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="محصول , رنگ یا برند ..."
+                    placeholder="محصول, رنگ یا برند ..."
                     aria-label="جستجوی محصولات"
                     tabIndex={menuOpen ? 0 : -1}
                     className="h-12 min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/45"
