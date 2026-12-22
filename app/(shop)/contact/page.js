@@ -348,7 +348,7 @@ export default function ContactPage() {
 
           <SectionHeading className="mt-5 text-base sm:text-xl">
             <span>
-              برای ما همه‌چیز با رضایت شما معنا پیدا می‌کند؛ چرا که اعتماد شما
+              اینجا همه‌چیز با رضایت شما معنا پیدا می‌کند؛ چرا که اعتماد شما
               ارزشمندترین سرمایه ماست.
             </span>
           </SectionHeading>
