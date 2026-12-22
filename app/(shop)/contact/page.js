@@ -286,24 +286,23 @@ export default function ContactPage() {
         {/* BRAND STORY & SOURCING PROCESS */}
         <section className="mx-auto mt-20 max-w-3xl border-y border-[#E9ECEA] py-16 text-center">
           <SectionHeading className="mt-4 text-xl sm:text-3xl">
-            <span>انتخاب از میان شناخته‌شده‌ترین‌ها</span>
+            <span>
+              چطور به اسم{" "}
+              <span dir="ltr" className="font-semibold text-[#1E413C]">
+                MONOWEAR
+              </span>{" "}
+              رسیدیم؟
+            </span>
           </SectionHeading>
 
           <p className="mt-6 text-sm leading-8 text-[#646362]">
-            در{" "}
             <span dir="ltr" className="font-semibold text-[#1E413C]">
-              MONOWEAR
+              monos
             </span>{" "}
-            هر محصول پیش از ورود به فروشگاه، یک مسیر تخصصی را طی می‌کند. تیم ما
-            بهترین پوشاک را در چین به‌صورت مستقیم آنالیز و انتخاب می‌کند و از
-            نظر جنس پارچه، دوخت، فینیشینگ و قواره، دقیقاً بر اساس استاندارد
-            برندهای مطرح جهانی می‌سنجد تا وارد کشور شود.
-          </p>
-
-          <p className="mt-4 text-sm leading-8 text-[#646362]">
-            هدف ما عرضه انبوه و تکراری نیست؛ بلکه ساختن یک انتخاب مطمئن، خاص و
-            ماندگار است—جایی که کیفیت را نه فقط در تصویر، بلکه از اولین لمس
-            پارچه احساس کنید.
+            یک واژه‌ی یونانی است که به معنای «تک» و «یگانه» به کار می‌رود. ما
+            این ریشه را انتخاب کردیم چون می‌خواستیم همه‌چیز یک‌پارچه و متمرکز
+            باشد؛ نه شلوغ‌کاری در کار باشد و نه اداهای عجیب‌وغریب دیده شود. برای
+            ما خاص بودن از جنسِ وضوح و اصالت است، نه از جنسِ اغراق و نمایش.
           </p>
         </section>
 
