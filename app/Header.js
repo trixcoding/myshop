@@ -13,16 +13,12 @@ import {
   ShoppingCart,
   LayoutDashboard,
   ChevronLeft,
+  ChevronDown,
   Search,
   User,
 } from "lucide-react";
 
 const navigation = [
-  {
-    title: "تمام محصولات",
-    href: "/products",
-    icon: Shirt,
-  },
   {
     title: "سبد خرید",
     href: "/cart",
@@ -122,14 +118,18 @@ function MonowearLogo({
   );
 }
 
-export default function Header() {
+export default function Header({ categories = [] }) {
   const router = useRouter();
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [productsOpen, setProductsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [query, setQuery] = useState("");
 
-  const closeMenu = () => setMenuOpen(false);
+  const closeMenu = () => {
+    setMenuOpen(false);
+    setProductsOpen(false);
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -259,7 +259,7 @@ export default function Header() {
             dir="ltr"
             className="mb-5 text-[10px] font-medium tracking-[0.42em] text-brand-warm-cream/85 sm:text-[11px]"
           >
-            BEYOND THE ORDINARY
+            ...
           </p>
 
           <div className="flex items-center justify-center gap-6 sm:gap-10">
@@ -281,17 +281,6 @@ export default function Header() {
             >
               زنانه
               <span className="absolute inset-x-0 bottom-0 h-[1.5px] origin-center scale-x-0 bg-brand-warm-cream transition-transform duration-300 group-hover:scale-x-100" />
-            </Link>
-
-            <span className="h-6 w-px bg-white/40 sm:h-8" />
-
-            <Link
-              href="/products?gender=unisex"
-              prefetch
-              className="group relative py-2 text-xl font-light tracking-wide text-white transition-opacity hover:opacity-80 sm:text-3xl lg:text-4xl"
-            >
-              یونیسکس
-              <span className="absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-0 bg-brand-warm-cream transition-transform duration-300 group-hover:scale-x-100" />
             </Link>
           </div>
         </div>
@@ -367,7 +356,7 @@ export default function Header() {
                     type="text"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="جستجوی محصول، برند یا رنگ..."
+                    placeholder="محصول,رنگ یا برند ..."
                     aria-label="جستجوی محصولات"
                     tabIndex={menuOpen ? 0 : -1}
                     className="h-12 min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/45"
@@ -386,6 +375,79 @@ export default function Header() {
 
               {/* Drawer Navigation */}
               <nav aria-label="لینک‌های اصلی" className="mt-7 flex flex-col">
+                {/* Accordion: محصولات */}
+                <div className="border-b border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setProductsOpen((prev) => !prev)}
+                    aria-expanded={productsOpen}
+                    aria-controls="products-accordion"
+                    tabIndex={menuOpen ? 0 : -1}
+                    className="group flex w-full items-center justify-between py-5 text-sm font-medium transition-colors duration-300 hover:text-brand-warm-cream sm:text-base"
+                  >
+                    <span className="flex items-center gap-4">
+                      <Shirt
+                        size={19}
+                        strokeWidth={1.6}
+                        className="text-white/65 transition-transform duration-300 group-hover:-translate-x-1 group-hover:text-brand-warm-cream"
+                      />
+                      <span>محصولات</span>
+                    </span>
+
+                    <ChevronDown
+                      size={17}
+                      className={`text-white/50 transition-transform duration-300 group-hover:text-brand-warm-cream ${
+                        productsOpen ? "rotate-180 text-brand-warm-cream" : ""
+                      }`}
+                    />
+                  </button>
+
+                  <div
+                    id="products-accordion"
+                    className={`grid transition-all duration-300 ease-out ${
+                      productsOpen
+                        ? "grid-rows-[1fr] pb-4 opacity-100"
+                        : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="relative mr-[26px] flex flex-col border-r border-white/25 pr-4">
+                        <Link
+                          href="/products"
+                          prefetch
+                          onClick={closeMenu}
+                          tabIndex={menuOpen && productsOpen ? 0 : -1}
+                          className="group/sub relative flex items-center gap-2.5 rounded-sm py-2 text-xs font-medium text-brand-warm-cream transition hover:translate-x-[-4px] sm:text-sm"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="h-px w-3 shrink-0 bg-white/30 transition-colors group-hover/sub:bg-brand-warm-cream"
+                          />
+                          <span>تمام محصولات</span>
+                        </Link>
+
+                        {categories.map((category) => (
+                          <Link
+                            key={category.slug}
+                            href={`/products?category=${category.slug}`}
+                            prefetch
+                            onClick={closeMenu}
+                            tabIndex={menuOpen && productsOpen ? 0 : -1}
+                            className="group/sub relative flex items-center gap-2.5 rounded-sm py-2 text-xs text-white/80 transition hover:translate-x-[-4px] hover:text-brand-warm-cream sm:text-sm"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="h-px w-3 shrink-0 bg-white/25 transition-colors group-hover/sub:bg-brand-warm-cream"
+                            />
+                            <span>{category.name}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Other Links */}
                 {navigation.map((item) => {
                   const Icon = item.icon;
 
@@ -428,13 +490,6 @@ export default function Header() {
                   <Headset size={18} strokeWidth={1.6} />
                   <span>ارتباط با پشتیبانی</span>
                 </Link>
-
-                <p
-                  dir="ltr"
-                  className="mt-6 text-[9px] tracking-[0.35em] text-brand-warm-cream/45"
-                >
-                  MONOWEAR · EST. 2026
-                </p>
               </div>
             </aside>
           </>,
