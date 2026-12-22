@@ -19,21 +19,9 @@ import {
 } from "lucide-react";
 
 const navigation = [
-  {
-    title: "سبد خرید",
-    href: "/cart",
-    icon: ShoppingCart,
-  },
-  {
-    title: "حساب کاربری",
-    href: "/dashboard",
-    icon: LayoutDashboard,
-  },
+  { title: "سبد خرید", href: "/cart", icon: ShoppingCart },
+  { title: "حساب کاربری", href: "/dashboard", icon: LayoutDashboard },
 ];
-
-// ==========================================
-// Iconic Full-Vector SVG Brand Mark: MONOWEAR
-// ==========================================
 
 function MonowearLogo({
   className = "h-5 sm:h-6",
@@ -48,7 +36,6 @@ function MonowearLogo({
       aria-label="MONOWEAR"
       xmlns="http://www.w3.org/2000/svg"
     >
-      {/* M */}
       <path
         d="M12 52V16L27 38L42 16V52"
         stroke="currentColor"
@@ -56,7 +43,6 @@ function MonowearLogo({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* O */}
       <circle
         cx="74"
         cy="34"
@@ -64,7 +50,6 @@ function MonowearLogo({
         stroke="currentColor"
         strokeWidth="6.5"
       />
-      {/* N */}
       <path
         d="M109 52V16L137 52V16"
         stroke="currentColor"
@@ -72,7 +57,6 @@ function MonowearLogo({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* O */}
       <circle
         cx="171"
         cy="34"
@@ -80,7 +64,6 @@ function MonowearLogo({
         stroke="currentColor"
         strokeWidth="6.5"
       />
-      {/* W */}
       <path
         d="M205 16L216 52L229 28L242 52L253 16"
         stroke="currentColor"
@@ -88,7 +71,6 @@ function MonowearLogo({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* E */}
       <path
         d="M295 16H271V52H295M271 34H290"
         stroke="currentColor"
@@ -96,7 +78,6 @@ function MonowearLogo({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* A */}
       <path
         d="M313 52L330 16L347 52M320 39H340"
         stroke="currentColor"
@@ -104,7 +85,6 @@ function MonowearLogo({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* R */}
       <path
         d="M365 52V16H382C389 16 394 20.5 394 26.5C394 32.5 389 37 382 37H365M380 37L395 52"
         stroke="currentColor"
@@ -112,8 +92,6 @@ function MonowearLogo({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* Iconic Signature Dot */}
-      <circle cx="415" cy="48" r="5" className={dotColor} />
     </svg>
   );
 }
@@ -153,20 +131,18 @@ export default function Header({ categories = [] }) {
     if (!menuOpen) return;
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        closeMenu();
-      }
+      if (event.key === "Escape") closeMenu();
     };
 
-    const previousBodyOverflow = document.body.style.overflow;
-    const previousHtmlOverflow = document.documentElement.style.overflow;
+    const prevBody = document.body.style.overflow;
+    const prevHtml = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      document.documentElement.style.overflow = previousHtmlOverflow;
+      document.body.style.overflow = prevBody;
+      document.documentElement.style.overflow = prevHtml;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [menuOpen]);
@@ -175,7 +151,6 @@ export default function Header({ categories = [] }) {
     event.preventDefault();
     const value = query.trim();
     if (!value) return;
-
     closeMenu();
     router.push(`/products?query=${encodeURIComponent(value)}`);
   }
@@ -185,13 +160,11 @@ export default function Header({ categories = [] }) {
       dir="rtl"
       className="relative isolate h-[93vh] min-h-[620px] overflow-hidden bg-[#141A19] text-white"
     >
-      {/* Background Video / Image Layer */}
       <div className="absolute inset-0 z-0">
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: "url('/1.jpg')" }}
         />
-
         <video
           autoPlay
           muted
@@ -204,17 +177,12 @@ export default function Header({ categories = [] }) {
         >
           <source src="/heroo.mp4" type="video/mp4" />
         </video>
-
-        {/* Subtle Luxury Vignette */}
         <div className="absolute inset-0 bg-[#141A19]/30" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#1E413C]/55 via-transparent to-black/65" />
       </div>
 
-      {/* Header Content */}
       <div className="relative z-10 flex h-full flex-col justify-between">
-        {/* Top Navigation Bar */}
         <nav className="relative z-20 flex h-20 items-center justify-between px-5 sm:h-24 sm:px-10 lg:px-16">
-          {/* Right: Menu Trigger */}
           <div className="flex items-center gap-4">
             <button
               type="button"
@@ -228,7 +196,6 @@ export default function Header({ categories = [] }) {
             </button>
           </div>
 
-          {/* Center: Iconic MONOWEAR SVG Brand Mark */}
           <Link
             href="/"
             prefetch
@@ -241,7 +208,6 @@ export default function Header({ categories = [] }) {
             />
           </Link>
 
-          {/* Left: Quick Actions */}
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/dashboard"
@@ -263,7 +229,6 @@ export default function Header({ categories = [] }) {
           </div>
         </nav>
 
-        {/* Bottom Hero Statement & Gender Links */}
         <div
           dir="rtl"
           className={`relative z-10 flex flex-col items-center px-5 pb-12 text-center transition-opacity duration-300 sm:pb-14 ${
@@ -303,13 +268,11 @@ export default function Header({ categories = [] }) {
         </div>
       </div>
 
-      {/* Navigation Drawer Portal */}
       {mounted &&
         createPortal(
-          <div dir="rtl" className="relative z-[9999]">
-            {/* Overlay */}
+          <>
             <div
-              className={`fixed inset-x-0 top-0 h-dvh min-h-dvh bg-black/65 backdrop-blur-sm transition-opacity duration-500 ${
+              className={`fixed inset-0 z-[9999] touch-none bg-black/75 transition-opacity duration-500 ${
                 menuOpen
                   ? "pointer-events-auto visible opacity-100"
                   : "pointer-events-none invisible opacity-0"
@@ -325,18 +288,17 @@ export default function Header({ categories = [] }) {
               />
             </div>
 
-            {/* Luxury Drawer */}
             <aside
               id="mobile-menu"
+              dir="rtl"
               aria-label="منوی اصلی"
               aria-hidden={!menuOpen}
-              className={`fixed right-0 top-0 z-[10000] flex h-dvh min-h-dvh w-full max-w-[420px] flex-col overflow-y-auto bg-brand-burgundy px-7 py-7 text-[#F3F5F4] shadow-2xl will-change-transform [backface-visibility:hidden] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-10 ${
+              className={`fixed inset-y-0 right-0 z-[10000] flex h-dvh w-full max-w-[420px] flex-col overflow-y-auto overscroll-contain bg-brand-burgundy px-7 py-7 text-[#F3F5F4] shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-10 ${
                 menuOpen
                   ? "visible translate-x-0"
                   : "pointer-events-none invisible translate-x-full"
               }`}
             >
-              {/* Drawer Header */}
               <div className="flex items-center justify-between border-b border-white/15 pb-7">
                 <Link
                   href="/"
@@ -360,7 +322,6 @@ export default function Header({ categories = [] }) {
                 </button>
               </div>
 
-              {/* Search */}
               <form onSubmit={handleSearch} role="search" className="mt-8">
                 <div className="flex items-center gap-2.5 border border-white/20 bg-white/5 px-3.5 transition-colors focus-within:border-brand-warm-cream">
                   <Search
@@ -368,17 +329,15 @@ export default function Header({ categories = [] }) {
                     strokeWidth={1.6}
                     className="shrink-0 text-white/60"
                   />
-
                   <input
                     type="text"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="محصول, رنگ یا برند ..."
+                    placeholder="محصول، رنگ یا برند ..."
                     aria-label="جستجوی محصولات"
                     tabIndex={menuOpen ? 0 : -1}
                     className="h-12 min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/45"
                   />
-
                   <button
                     type="submit"
                     tabIndex={menuOpen ? 0 : -1}
@@ -390,9 +349,7 @@ export default function Header({ categories = [] }) {
                 </div>
               </form>
 
-              {/* Drawer Navigation */}
               <nav aria-label="لینک‌های اصلی" className="mt-7 flex flex-col">
-                {/* Accordion: محصولات */}
                 <div className="border-b border-white/10">
                   <button
                     type="button"
@@ -410,7 +367,6 @@ export default function Header({ categories = [] }) {
                       />
                       <span>محصولات</span>
                     </span>
-
                     <ChevronDown
                       size={17}
                       className={`text-white/50 transition-transform duration-300 group-hover:text-brand-warm-cream ${
@@ -464,10 +420,8 @@ export default function Header({ categories = [] }) {
                   </div>
                 </div>
 
-                {/* Other Links */}
                 {navigation.map((item) => {
                   const Icon = item.icon;
-
                   return (
                     <Link
                       key={item.href}
@@ -485,7 +439,6 @@ export default function Header({ categories = [] }) {
                         />
                         <span>{item.title}</span>
                       </span>
-
                       <ChevronLeft
                         size={17}
                         className="text-white/35 transition-transform duration-300 group-hover:-translate-x-1 group-hover:text-brand-warm-cream"
@@ -495,7 +448,6 @@ export default function Header({ categories = [] }) {
                 })}
               </nav>
 
-              {/* Drawer Footer */}
               <div className="mt-auto border-t border-white/15 pt-6">
                 <Link
                   href="/contact"
@@ -509,7 +461,7 @@ export default function Header({ categories = [] }) {
                 </Link>
               </div>
             </aside>
-          </div>,
+          </>,
           document.body,
         )}
     </header>
