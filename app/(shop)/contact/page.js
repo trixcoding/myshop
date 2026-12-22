@@ -13,6 +13,7 @@ import {
   BadgeCheck,
   HeartHandshake,
   ScanSearch,
+  Eye,
 } from "lucide-react";
 
 const phone = "09130504267";
@@ -38,49 +39,48 @@ const contacts = [
     bg: "bg-[#1E413C]/10",
   },
 ];
-
 const benefits = [
   {
     id: 1,
-    title: "آنالیز و انتخاب مستقیم در چین",
+    title: "انتخاب مستقیم و دقیق",
     description:
-      "تیم متخصص ما در میان صدها مدل، بهترین پوشاک را از نظر پارچه، قواره و ترند در چین آنالیز و انتخاب می‌کند.",
+      "از میان صدها مدل، فقط گزینه‌هایی انتخاب می‌شوند که از نظر جنس پارچه، فرم و هماهنگی با ترندها در سطح انتظار ما باشند.",
     icon: Globe2,
   },
   {
     id: 2,
-    title: "کنترل کیفیت با استاندارد جهانی",
+    title: "کیفیت در تراز جهانی",
     description:
-      "تمام آیتم‌ها پیش از واردات، بر اساس معیار دوخت، فینیشینگ و متریال برندهای مطرح جهانی بررسی می‌شوند.",
+      "پیش از ثبت سفارش نهایی، دوخت و متریال هر آیتم با معیارهای برندهای مطرح سنجیده می‌شود.",
     icon: ScanSearch,
   },
   {
     id: 3,
-    title: "ضمانت کیفیت و اصالت انتخاب",
+    title: "فیلتر پیش از عرضه",
     description:
-      "هر لباسی که در MONOWEAR می‌بینید، نتیجه فیلتر دقیق تیم کنترل کیفیت ما پیش از رسیدن به دست شماست.",
+      "هیچ آیتمی بدون عبور از بررسی‌های مرحله‌به‌مرحله وارد monowear نمی‌شود؛ اصالت و سلامت کار پیش از ارسال تضمین می‌شود.",
     icon: ShieldCheck,
   },
   {
     id: 4,
-    title: "پشتیبانی و مشاوره استایل",
+    title: "ارسال منظم و بی‌نقص",
     description:
-      "قبل از خرید برای انتخاب دقیق سایز و قواره، و بعد از خرید تا لحظه تحویل، در کنار شما هستیم.",
-    icon: Headphones,
-  },
-  {
-    id: 5,
-    title: "ارسال منظم و مطمئن",
-    description:
-      "بسته‌بندی دقیق و ارسال سریع سفارش‌ها به سراسر کشور متناسب با مقصد شما.",
+      "سفارش‌ها با بسته‌بندی متناسب با پوشاک، کاملاً سالم و با زمان‌بندی مشخص به سراسر کشور ارسال می‌شوند.",
     icon: Truck,
   },
   {
-    id: 6,
-    title: "کالکشن محدود و متمایز",
+    id: 5,
+    title: "کالکشن محدود و ماندگار",
     description:
-      "به‌جای تنوع انبوه و بی‌کیفیت، فقط مدل‌هایی وارد می‌شوند که ارزش ماندن در کمد شما را داشته باشند.",
+      "به‌جای شلوغی و تکرار، تمرکز روی آیتم‌هایی است که در کمد شما جایگاه ثابت و همیشگی پیدا می‌کنند.",
     icon: Gem,
+  },
+  {
+    id: 6,
+    title: "جزئیات دقیق، بدون فیلتر",
+    description:
+      "رنگ، بافت پارچه و جزئیات هر مدل بدون اغراق نمایش داده می‌شوند تا عیناً همان چیزی را که می‌بینید تحویل بگیرید.",
+    icon: Eye,
   },
 ];
 
@@ -166,11 +166,16 @@ export default function ContactPage() {
 
           <p className="mt-5 text-sm leading-8 text-[#646362]">
             تیم پشتیبانی{" "}
-            <span dir="ltr" className="font-semibold text-brand-green">
-              ما
-            </span>{" "}
-            از طریق راه‌های زیر به صورت مستقیم در تمامی مراحل خرید در کنار
-            شماست.
+            <span className="font-semibold text-brand-green">ما</span> از طریق
+            راه‌های زیر به‌صورت مستقیم در تمامی مراحل خرید در کنار شماست؛ با{" "}
+            <span className="font-medium text-[#1E413C]">
+              بررسی تخصصی کیفیت
+            </span>
+            .
+          </p>
+
+          <p className="mt-2 text-xs leading-7 text-[#7A7F7C]">
+            انتخابی مطمئن و شفاف، از لحظه بررسی تا تحویل نهایی.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-4 text-[11px] font-medium text-[#646362]">
@@ -181,12 +186,12 @@ export default function ContactPage() {
 
             <span className="flex items-center gap-1.5 text-[#1E413C]">
               <BadgeCheck size={14} className="text-brand-burgundy" />
-              واردات مستقیم و تحویل مطمئن
+              واردات مستقیم
             </span>
 
             <span className="flex items-center gap-1.5 text-[#1E413C]">
               <HeartHandshake size={14} className="text-brand-burgundy" />
-              همراهی در مسیر خرید
+              همراهی در مسیر خرید و تحویل مطمئن
             </span>
           </div>
         </section>
@@ -205,18 +210,18 @@ export default function ContactPage() {
                   rel="noopener noreferrer"
                   className="group block border border-[#E9ECEA] bg-white p-6 transition duration-300 hover:border-[#1E413C]/40 hover:shadow-lg hover:shadow-black/[0.03]"
                 >
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3.5">
                     <div
-                      className={`flex size-11 items-center justify-center ${contact.bg}`}
+                      className={`flex size-11 shrink-0 items-center justify-center ${contact.bg}`}
                       style={{ color: contact.color }}
                     >
                       <Icon size={20} strokeWidth={1.7} />
                     </div>
-                  </div>
 
-                  <h3 className="mt-5 text-base font-medium text-[#1A1A1A]">
-                    {contact.title}
-                  </h3>
+                    <h3 className="text-base font-medium text-[#1A1A1A]">
+                      {contact.title}
+                    </h3>
+                  </div>
 
                   <div className="mt-5 flex items-center justify-between border-t border-[#E9ECEA] pt-4">
                     <span
@@ -241,9 +246,15 @@ export default function ContactPage() {
             href={phoneLink}
             className="group mt-4 block border border-[#E9ECEA] bg-white p-6 transition duration-300 hover:border-brand-burgundy/40 hover:shadow-lg hover:shadow-black/[0.03]"
           >
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex size-11 shrink-0 items-center justify-center bg-brand-burgundy/10 text-brand-burgundy">
-                <Phone size={20} strokeWidth={1.7} />
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="flex size-11 shrink-0 items-center justify-center bg-brand-burgundy/10 text-brand-burgundy">
+                  <Phone size={20} strokeWidth={1.7} />
+                </div>
+
+                <h3 className="text-base font-medium text-[#1A1A1A]">
+                  تماس مستقیم با پشتیبانی
+                </h3>
               </div>
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E9ECEA] bg-[#F3F5F4] px-3 py-1 text-[11px] text-[#646362]">
@@ -255,10 +266,6 @@ export default function ContactPage() {
                 </span>
               </span>
             </div>
-
-            <h3 className="mt-5 text-base font-medium text-[#1A1A1A]">
-              تماس مستقیم با پشتیبانی
-            </h3>
 
             <div className="mt-5 flex items-center justify-between border-t border-[#E9ECEA] pt-4">
               <span
@@ -278,8 +285,16 @@ export default function ContactPage() {
 
         {/* BRAND STORY & SOURCING PROCESS */}
         <section className="mx-auto mt-20 max-w-3xl border-y border-[#E9ECEA] py-16 text-center">
-          <h2 className="mt-4 text-2xl font-medium leading-relaxed text-[#1A1A1A] sm:text-3xl">
-            انتخاب از میان شناخته شده ترین ها
+          <h2 className="mt-4 flex flex-wrap items-center justify-center gap-2.5 text-2xl font-medium leading-relaxed text-[#1A1A1A] sm:text-3xl">
+            <span
+              className="h-px w-6 bg-brand-burgundy/50 sm:w-8"
+              aria-hidden="true"
+            />
+            <span>انتخاب از میان شناخته شده ترین ها</span>
+            <span
+              className="h-px w-6 bg-brand-burgundy/50 sm:w-8"
+              aria-hidden="true"
+            />
           </h2>
 
           <p className="mt-6 text-sm leading-8 text-[#646362]">
@@ -303,13 +318,18 @@ export default function ContactPage() {
         {/* BENEFITS */}
         <section className="mt-20">
           <div className="mb-10 text-center">
-            <h2 className="mt-3 text-xl font-medium text-[#1A1A1A] sm:text-2xl">
-              تعهداتی فراتر از یک خرید
+            <h2 className="mt-3 flex flex-wrap items-center justify-center gap-2.5 text-xl font-medium tracking-tight text-[#1A1A1A] sm:text-2xl">
+              <span
+                className="h-px w-6 bg-brand-burgundy/50 sm:w-8"
+                aria-hidden="true"
+              />
+              <span>استانداردهایی فراتر از معمول, به سبک</span>
+              <MonowearLogo className="h-4 text-[#1E413C] sm:h-5" />
+              <span
+                className="h-px w-6 bg-brand-burgundy/50 sm:w-8"
+                aria-hidden="true"
+              />
             </h2>
-
-            <p className="mt-2.5 text-xs leading-7 text-[#858A87]">
-              استانداردهایی که هر انتخاب در MONOWEAR بر پایه آن‌ها شکل می‌گیرد.
-            </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -344,8 +364,16 @@ export default function ContactPage() {
             <PackageCheck size={22} strokeWidth={1.6} />
           </div>
 
-          <h2 className="mt-5 text-lg font-medium text-[#1A1A1A] sm:text-xl">
-            اعتماد شما، ارزشمندترین سرمایه ماست.
+          <h2 className="mt-5 flex flex-wrap items-center justify-center gap-2.5 text-lg font-medium text-[#1A1A1A] sm:text-xl">
+            <span
+              className="h-px w-6 bg-brand-burgundy/50 sm:w-8"
+              aria-hidden="true"
+            />
+            <span>اعتماد شما، ارزشمندترین سرمایه ماست.</span>
+            <span
+              className="h-px w-6 bg-brand-burgundy/50 sm:w-8"
+              aria-hidden="true"
+            />
           </h2>
 
           <p className="mx-auto mt-3 max-w-lg text-xs leading-8 text-[#646362]">
