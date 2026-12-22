@@ -22,7 +22,6 @@ const contacts = [
   {
     id: "telegram",
     title: "تلگرام",
-    subtitle: "پاسخگویی سریع، مشاوره سایز و پیگیری سفارش در تلگرام",
     value: phone,
     href: "https://t.me/+989130504267",
     icon: Send,
@@ -32,7 +31,6 @@ const contacts = [
   {
     id: "bale",
     title: "پیام‌رسان بله",
-    subtitle: "ارتباط آسان و مستقیم با تیم پشتیبانی در بله",
     value: phone,
     href: "https://ble.ir/09130504267",
     icon: MessageCircle,
@@ -152,7 +150,6 @@ function MonowearLogo({ className = "h-5 sm:h-6" }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="415" cy="48" r="5" className="fill-brand-burgundy" />
     </svg>
   );
 }
@@ -167,67 +164,35 @@ export default function ContactPage() {
             <MonowearLogo className="h-5 sm:h-6" />
           </div>
 
-          <p
-            dir="ltr"
-            className="mb-4 text-[10px] font-medium tracking-[0.38em] text-[#8B918E]"
-          >
-            CONTACT & PHILOSOPHY
-          </p>
-
-          <h1 className="text-3xl font-medium tracking-tight text-[#1A1A1A] sm:text-4xl">
-            ارتباط با پشتیبانی
-          </h1>
-
           <p className="mt-5 text-sm leading-8 text-[#646362]">
-            برای دریافت مشاوره تخصصی درباره سایز و قواره، پیگیری سفارش یا طرح
-            هرگونه سؤال، تیم پشتیبانی{" "}
-            <span dir="ltr" className="font-semibold text-[#1E413C]">
-              MONOWEAR
+            تیم پشتیبانی{" "}
+            <span dir="ltr" className="font-semibold text-brand-green">
+              ما
             </span>{" "}
-            از طریق راه‌های زیر مستقیم در کنار شماست.
+            از طریق راه‌های زیر به صورت مستقیم در تمامی مراحل خرید در کنار
+            شماست.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-4 text-[11px] font-medium text-[#646362]">
-            <span className="flex items-center gap-1.5">
-              <BadgeCheck size={14} className="text-[#1E413C]" />
-              انتخاب و واردات مستقیم
-            </span>
-
-            <span className="h-1 w-1 rounded-full bg-[#D0D5D2]" />
-
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck size={14} className="text-[#1E413C]" />
+            <span className="flex items-center gap-1.5 text-[#1E413C]">
+              <ShieldCheck size={14} className="text-brand-burgundy" />
               بررسی تخصصی کیفیت
             </span>
 
-            <span className="h-1 w-1 rounded-full bg-[#D0D5D2]" />
+            <span className="flex items-center gap-1.5 text-[#1E413C]">
+              <BadgeCheck size={14} className="text-brand-burgundy" />
+              واردات مستقیم و تحویل مطمئن
+            </span>
 
-            <span className="flex items-center gap-1.5">
-              <HeartHandshake size={14} className="text-[#1E413C]" />
-              همراهی تا تحویل
+            <span className="flex items-center gap-1.5 text-[#1E413C]">
+              <HeartHandshake size={14} className="text-brand-burgundy" />
+              همراهی در مسیر خرید
             </span>
           </div>
         </section>
 
         {/* CONTACT METHODS */}
         <section className="mx-auto mt-14 max-w-3xl">
-          <div className="mb-5 flex items-end justify-between border-b border-[#E9ECEA] pb-3">
-            <div>
-              <h2 className="text-base font-medium text-[#1A1A1A]">
-                راه‌های ارتباطی
-              </h2>
-              <p className="mt-1 text-xs text-[#858A87]">
-                سریع‌ترین مسیر برای گفتگو با تیم ما را انتخاب کنید.
-              </p>
-            </div>
-            <span
-              dir="ltr"
-              className="hidden text-[9px] tracking-[0.25em] text-[#999E9B] sm:inline"
-            >
-              DIRECT SUPPORT
-            </span>
-          </div>
-
           <div className="grid gap-4 sm:grid-cols-2">
             {contacts.map((contact) => {
               const Icon = contact.icon;
@@ -247,22 +212,11 @@ export default function ContactPage() {
                     >
                       <Icon size={20} strokeWidth={1.7} />
                     </div>
-
-                    <span
-                      dir="ltr"
-                      className="text-[9px] font-medium tracking-[0.25em] text-[#999E9B]"
-                    >
-                      MONOWEAR
-                    </span>
                   </div>
 
                   <h3 className="mt-5 text-base font-medium text-[#1A1A1A]">
                     {contact.title}
                   </h3>
-
-                  <p className="mt-2 text-xs leading-6 text-[#646362]">
-                    {contact.subtitle}
-                  </p>
 
                   <div className="mt-5 flex items-center justify-between border-t border-[#E9ECEA] pt-4">
                     <span
@@ -285,34 +239,38 @@ export default function ContactPage() {
           {/* DIRECT PHONE */}
           <Link
             href={phoneLink}
-            className="group mt-4 block border border-[#1E413C] bg-[#1E413C] p-6 text-white transition duration-300 hover:bg-[#152E2B] sm:p-8"
+            className="group mt-4 block border border-[#E9ECEA] bg-white p-6 transition duration-300 hover:border-brand-burgundy/40 hover:shadow-lg hover:shadow-black/[0.03]"
           >
-            <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
-              <div>
-                <div className="flex size-11 items-center justify-center border border-white/20 bg-white/10">
-                  <Phone size={20} strokeWidth={1.7} />
-                </div>
-
-                <h3 className="mt-5 text-base font-medium">
-                  تماس مستقیم با MONOWEAR
-                </h3>
-
-                <p className="mt-2 text-xs leading-6 text-white/70">
-                  اگر ترجیح می‌دهید مستقیم صحبت کنید، با شماره زیر در تماس
-                  باشید.
-                </p>
-
-                <p
-                  dir="ltr"
-                  className="mt-4 inline-block font-mono text-xl font-semibold tracking-[0.12em] text-brand-warm-cream sm:text-2xl"
-                >
-                  {phone}
-                </p>
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex size-11 shrink-0 items-center justify-center bg-brand-burgundy/10 text-brand-burgundy">
+                <Phone size={20} strokeWidth={1.7} />
               </div>
 
-              <span className="inline-flex items-center justify-center gap-2 bg-brand-warm-cream px-6 py-3 text-xs font-semibold text-[#1E413C] transition group-hover:bg-white">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E9ECEA] bg-[#F3F5F4] px-3 py-1 text-[11px] text-[#646362]">
+                <span className="size-1.5 rounded-full bg-brand-burgundy" />
+                <span>شنبه تا چهارشنبه</span>
+                <span className="text-[#C4C7CE]">•</span>
+                <span className="tabular-nums text-[#1A1A1A]">
+                  ۰۹:۰۰ الی ۲۱:۰۰
+                </span>
+              </span>
+            </div>
+
+            <h3 className="mt-5 text-base font-medium text-[#1A1A1A]">
+              تماس مستقیم با پشتیبانی
+            </h3>
+
+            <div className="mt-5 flex items-center justify-between border-t border-[#E9ECEA] pt-4">
+              <span
+                dir="ltr"
+                className="font-mono text-sm font-semibold tracking-wider text-[#1A1A1A]"
+              >
+                {phone}
+              </span>
+
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-burgundy transition-all group-hover:gap-2.5">
                 برقراری تماس
-                <Phone size={15} />
+                <ArrowLeft size={14} />
               </span>
             </div>
           </Link>
@@ -320,16 +278,8 @@ export default function ContactPage() {
 
         {/* BRAND STORY & SOURCING PROCESS */}
         <section className="mx-auto mt-20 max-w-3xl border-y border-[#E9ECEA] py-16 text-center">
-          <span
-            dir="ltr"
-            className="text-[10px] font-medium tracking-[0.38em] text-[#1E413C]"
-          >
-            OUR PROCESS & PHILOSOPHY
-          </span>
-
           <h2 className="mt-4 text-2xl font-medium leading-relaxed text-[#1A1A1A] sm:text-3xl">
-            انتخاب از میان بهترین‌ها؛
-            <span className="text-[#1E413C]"> با معیار برندهای جهانی.</span>
+            انتخاب از میان شناخته شده ترین ها
           </h2>
 
           <p className="mt-6 text-sm leading-8 text-[#646362]">
@@ -348,55 +298,11 @@ export default function ContactPage() {
             ماندگار است—جایی که کیفیت را نه فقط در عکس، بلکه از اولین لحظه لمس
             پارچه احساس کنید.
           </p>
-
-          {/* 3-Step Sourcing Strip */}
-          <div className="mt-10 grid grid-cols-1 gap-4 border-t border-[#E9ECEA] pt-8 sm:grid-cols-3">
-            <div>
-              <span
-                dir="ltr"
-                className="text-[10px] tracking-[0.25em] text-brand-burgundy"
-              >
-                STEP 01
-              </span>
-              <p className="mt-1 text-xs font-semibold text-[#1A1A1A]">
-                آنالیز و انتخاب در چین
-              </p>
-            </div>
-            <div>
-              <span
-                dir="ltr"
-                className="text-[10px] tracking-[0.25em] text-brand-burgundy"
-              >
-                STEP 02
-              </span>
-              <p className="mt-1 text-xs font-semibold text-[#1A1A1A]">
-                چک تخصصی طبق معیار برندها
-              </p>
-            </div>
-            <div>
-              <span
-                dir="ltr"
-                className="text-[10px] tracking-[0.25em] text-brand-burgundy"
-              >
-                STEP 03
-              </span>
-              <p className="mt-1 text-xs font-semibold text-[#1A1A1A]">
-                واردات مستقیم و تحویل مطمئن
-              </p>
-            </div>
-          </div>
         </section>
 
         {/* BENEFITS */}
         <section className="mt-20">
           <div className="mb-10 text-center">
-            <span
-              dir="ltr"
-              className="text-[10px] font-medium tracking-[0.35em] text-[#1E413C]"
-            >
-              WHY MONOWEAR
-            </span>
-
             <h2 className="mt-3 text-xl font-medium text-[#1A1A1A] sm:text-2xl">
               تعهداتی فراتر از یک خرید
             </h2>
@@ -459,17 +365,6 @@ export default function ContactPage() {
             <ArrowLeft size={15} />
           </Link>
         </section>
-
-        {/* FOOTER */}
-        <footer className="mt-16 flex flex-col items-center text-center">
-          <MonowearLogo className="h-4 text-[#1E413C]/70" />
-          <p
-            dir="ltr"
-            className="mt-3 text-[9px] tracking-[0.35em] text-[#8B918E]"
-          >
-            BEYOND THE ORDINARY · EST. 2026
-          </p>
-        </footer>
       </div>
     </main>
   );

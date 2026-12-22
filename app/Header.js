@@ -20,7 +20,7 @@ import {
 
 const navigation = [
   { title: "سبد خرید", href: "/cart", icon: ShoppingCart },
-  { title: "حساب کاربری", href: "/dashboard", icon: LayoutDashboard },
+  { title: "حساب کاربری", href: "/login", icon: User },
 ];
 
 function MonowearLogo({
