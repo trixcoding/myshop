@@ -1,18 +1,24 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "100mb",
+    },
+  },
   images: {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "picsum.photos",
-        port: "",
-        pathname: "/id/**",
+        hostname: "storage.iran.liara.site",
+        pathname: "/monowear/**",
+      },
+      // اگر در آینده از حالت ساب‌دامین باکت استفاده کردید این مورد هم کار می‌کند:
+      {
+        protocol: "https",
+        hostname: "monowear.storage.iran.liara.site",
+        pathname: "/**",
       },
     ],
-  },
-  experimental: {
-    agentFeedback: true,
   },
   cacheComponents: false,
   partialPrefetching: false,

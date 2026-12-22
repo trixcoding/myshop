@@ -10,6 +10,32 @@ import { getCurrent } from "@/auth/auth";
 const GUEST_COOKIE = "guestCart";
 const GUEST_DURATION = 30 * 24 * 60 * 60;
 
+// ساخت آدرس کامل باکت لیارا دقیقاً مشابه test/page.js
+const LIARA_ENDPOINT = (
+  process.env.LIARA_ENDPOINT || "https://storage.iran.liara.site"
+).replace(/\/+$/, "");
+const LIARA_BUCKET = (process.env.LIARA_BUCKET_NAME || "monowear").replace(
+  /^\/+|\/+$/g,
+  "",
+);
+
+function toLiaraUrl(url) {
+  if (!url || typeof url !== "string") return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    return trimmed;
+  }
+
+  const cleanKey = trimmed.replace(/^\/+/, "");
+  if (cleanKey.startsWith(`${LIARA_BUCKET}/`)) {
+    return `${LIARA_ENDPOINT}/${cleanKey}`;
+  }
+
+  return `${LIARA_ENDPOINT}/${LIARA_BUCKET}/${cleanKey}`;
+}
+
 // ========================================
 // PRIVATE HELPERS
 // ========================================
@@ -146,7 +172,6 @@ async function mergeGuestCartInternal(userId) {
   const userCartId = await getOrCreateUserCart(userId);
 
   await sql.transaction([
-    // Lock both carts
     sql`
       SELECT id
       FROM carts
@@ -158,7 +183,6 @@ async function mergeGuestCartInternal(userId) {
       FOR UPDATE
     `,
 
-    // Transfer and merge cart items
     sql`
       INSERT INTO cart_items (
         cart_id,
@@ -195,7 +219,6 @@ async function mergeGuestCartInternal(userId) {
       DO UPDATE SET
         quantity = LEAST(
           cart_items.quantity + EXCLUDED.quantity,
-
           (
             SELECT stock
             FROM product_variants
@@ -206,25 +229,21 @@ async function mergeGuestCartInternal(userId) {
         )
     `,
 
-    // Delete guest items
     sql`
       DELETE FROM cart_items
       WHERE cart_id = ${guestCart.id}
     `,
 
-    // Mark guest cart as merged
     sql`
       UPDATE carts
       SET
         status = 'merged',
         updated_at = NOW()
-
       WHERE id = ${guestCart.id}
         AND guest_token_hash = ${tokenHash}
         AND status = 'active'
     `,
 
-    // Update user cart timestamp
     sql`
       UPDATE carts
       SET updated_at = NOW()
@@ -233,7 +252,6 @@ async function mergeGuestCartInternal(userId) {
     `,
   ]);
 
-  // Delete guest cookie after successful merge
   cookieStore.delete(GUEST_COOKIE);
 
   return true;
@@ -241,7 +259,6 @@ async function mergeGuestCartInternal(userId) {
 
 // ========================================
 // GET CURRENT CART ID
-// Used only in Server Actions
 // ========================================
 
 async function getCurrentCartId() {
@@ -386,7 +403,6 @@ export async function addToCart(
 
 // ========================================
 // PUBLIC: GET CART
-// Read-only: safe for Server Components
 // ========================================
 
 export async function getUserCart() {
@@ -395,7 +411,6 @@ export async function getUserCart() {
   let cartId = null;
 
   if (user) {
-    // Read user's active cart without creating one
     const [cart] = await sql`
       SELECT id
       FROM carts
@@ -406,7 +421,6 @@ export async function getUserCart() {
 
     cartId = cart?.id ?? null;
   } else {
-    // Read guest cookie without modifying it
     const cookieStore = await cookies();
     const token = cookieStore.get(GUEST_COOKIE)?.value;
 
@@ -446,6 +460,16 @@ export async function getUserCart() {
       p.description,
       p.price,
 
+      (
+        SELECT pi.url
+        FROM product_images pi
+        WHERE pi.product_id = p.id
+          AND pi.url IS NOT NULL
+          AND TRIM(pi.url) <> ''
+        ORDER BY pi.is_primary DESC, pi."position" ASC, pi.id ASC
+        LIMIT 1
+      ) AS image_url,
+
       COALESCE(images.images, '[]'::json) AS images,
 
       COALESCE(pv.stock, 0) AS stock
@@ -466,13 +490,17 @@ export async function getUserCart() {
           json_build_object(
             'id', pi.id,
             'url', pi.url,
-            'alt', pi.alt
+            'alt', pi.alt,
+            'is_primary', pi.is_primary,
+            'position', pi."position"
           )
-          ORDER BY pi.id ASC
+          ORDER BY pi.is_primary DESC, pi."position" ASC, pi.id ASC
         ) AS images
 
       FROM product_images pi
       WHERE pi.product_id = p.id
+        AND pi.url IS NOT NULL
+        AND TRIM(pi.url) <> ''
 
     ) images ON true
 
@@ -481,9 +509,16 @@ export async function getUserCart() {
     ORDER BY ci.created_at DESC
   `;
 
-  return items;
-
-  return items;
+  return items.map((item) => ({
+    ...item,
+    image_url: toLiaraUrl(item.image_url),
+    images: Array.isArray(item.images)
+      ? item.images.map((img) => ({
+          ...img,
+          url: toLiaraUrl(img.url),
+        }))
+      : [],
+  }));
 }
 
 // ========================================

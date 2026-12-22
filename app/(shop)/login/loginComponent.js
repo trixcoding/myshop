@@ -1,13 +1,97 @@
 "use client";
 
 import { useActionState, useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { sendCodeAction, verifyCodeAction } from "@/actions/login.js";
+import {
+  Phone,
+  ShieldCheck,
+  Check,
+  ArrowRight,
+  AlertCircle,
+  LoaderCircle,
+} from "lucide-react";
 
 const initialState = {
   success: false,
   error: null,
   remainingSeconds: null,
 };
+
+// ==========================================
+// Iconic Full-Vector SVG Brand Mark: MONOWEAR
+// ==========================================
+
+function MonowearLogo({ className = "h-5 sm:h-6" }) {
+  return (
+    <svg
+      viewBox="0 0 434 68"
+      className={`${className} w-auto select-none`}
+      fill="none"
+      role="img"
+      aria-label="MONOWEAR"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M12 52V16L27 38L42 16V52"
+        stroke="currentColor"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle
+        cx="74"
+        cy="34"
+        r="17.5"
+        stroke="currentColor"
+        strokeWidth="6.5"
+      />
+      <path
+        d="M109 52V16L137 52V16"
+        stroke="currentColor"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle
+        cx="171"
+        cy="34"
+        r="17.5"
+        stroke="currentColor"
+        strokeWidth="6.5"
+      />
+      <path
+        d="M205 16L216 52L229 28L242 52L253 16"
+        stroke="currentColor"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M295 16H271V52H295M271 34H290"
+        stroke="currentColor"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M313 52L330 16L347 52M320 39H340"
+        stroke="currentColor"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M365 52V16H382C389 16 394 20.5 394 26.5C394 32.5 389 37 382 37H365M380 37L395 52"
+        stroke="currentColor"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="415" cy="48" r="5" className="fill-brand-burgundy" />
+    </svg>
+  );
+}
 
 export default function LoginComponent() {
   const [number, setNumber] = useState("");
@@ -32,6 +116,9 @@ export default function LoginComponent() {
     sendRequested.current = false;
 
     if (sendState.success) {
+      if (sendState.devOtp) {
+        alert(`کد تأیید تست: ${sendState.devOtp}`);
+      }
       setStep(2);
       setCode("");
     }
@@ -42,222 +129,277 @@ export default function LoginComponent() {
     setCode("");
   }
 
+  function handleNumberChange(e) {
+    const value = e.target.value.replace(/\D/g, "").slice(0, 11);
+    setNumber(value);
+  }
+
   function handleCodeChange(e) {
     const value = e.target.value.replace(/\D/g, "").slice(0, 6);
     setCode(value);
   }
 
   return (
-    <main
+    <div
       dir="rtl"
-      className="flex min-h-screen w-full items-center justify-center bg-brand-cool-white px-4 py-8"
+      className="flex w-full items-center justify-center overflow-x-hidden px-4 pb-4 pt-0 text-[#1A1A1A] sm:pt-2 md:-mt-10 lg:-mt-14"
     >
-      <div className="flex w-full max-w-sm flex-col justify-center">
-        {/* Brand */}
-        <header className="mb-7 text-center">
-          <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand-green">
-            <span className="font-serif text-xl text-brand-warm-cream">+</span>
-          </div>
-
-          <h1 className="font-serif text-xl font-semibold tracking-widest text-brand-green">
-            Brand Name
-          </h1>
+      <div className="flex w-full max-w-[400px] flex-col justify-center">
+        {/* Brand Header */}
+        <header className="mb-5 flex flex-col items-center text-center">
+          <Link
+            href="/"
+            aria-label="MONOWEAR Home"
+            className="text-[#1E413C] transition-opacity hover:opacity-80"
+          >
+            <MonowearLogo className="h-5 sm:h-6" />
+          </Link>
+          <p
+            dir="ltr"
+            className="mt-2 text-[9px] font-medium tracking-[0.38em] text-[#8B918E]"
+          >
+            BEYOND THE ORDINARY
+          </p>
         </header>
 
         {/* Login Card */}
-        <section className="rounded-2xl border border-brand-light-gray bg-brand-card-white p-5 shadow-sm sm:p-7">
-          {/* Steps */}
-          <div className="mb-7 flex items-center justify-center gap-4">
-            <div
-              className={`flex items-center gap-2 text-xs ${
-                step === 1
-                  ? "font-bold text-brand-green"
-                  : "text-brand-stone-gray"
-              }`}
-            >
+        <section className="border border-[#E9ECEA] bg-white p-5 shadow-sm sm:p-6">
+          {/* Minimal Stepper */}
+          <div className="mb-5 flex items-center justify-center gap-3">
+            <div className="flex items-center gap-2 text-[11px] font-bold text-[#1E413C]">
               <span
-                className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] ${
-                  step === 1
-                    ? "bg-brand-green text-white"
-                    : "bg-brand-light-gray"
+                className={`flex size-6 items-center justify-center text-[11px] font-bold transition ${
+                  step > 1
+                    ? "bg-brand-warm-cream text-[#1E413C]"
+                    : "bg-[#1E413C] text-white"
                 }`}
               >
-                1
+                {step > 1 ? <Check size={13} strokeWidth={2.5} /> : "۱"}
               </span>
               شماره همراه
             </div>
 
-            <div className="h-px w-9 bg-brand-stone-gray/40" />
+            <div
+              className={`h-px w-8 transition-colors ${
+                step === 2 ? "bg-[#1E413C]" : "bg-[#E9ECEA]"
+              }`}
+            />
 
             <div
-              className={`flex items-center gap-2 text-xs ${
-                step === 2
-                  ? "font-bold text-brand-green"
-                  : "text-brand-stone-gray"
+              className={`flex items-center gap-2 text-[11px] transition ${
+                step === 2 ? "font-bold text-[#1E413C]" : "text-[#8B918E]"
               }`}
             >
               <span
-                className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] ${
+                className={`flex size-6 items-center justify-center text-[11px] font-bold transition ${
                   step === 2
-                    ? "bg-brand-green text-white"
-                    : "bg-brand-light-gray"
+                    ? "bg-[#1E413C] text-white"
+                    : "border border-[#E9ECEA] bg-[#FAFBFA] text-[#8B918E]"
                 }`}
               >
-                2
+                ۲
               </span>
-              کد یک‌بارمصرف
+              کد تأیید
             </div>
           </div>
 
           {/* Heading */}
-          <div className="mb-7 text-center">
-            <h2 className="mb-3 text-xl font-bold text-brand-black">
-              {step === 1 ? "به دنیای ما خوش آمدید" : "ورود به حساب کاربری"}
-            </h2>
+          <div className="mb-5 text-center">
+            <h1 className="text-lg font-medium tracking-tight text-[#1A1A1A] sm:text-xl">
+              {step === 1 ? "ورود یا ثبت‌نام" : "تأیید شماره همراه"}
+            </h1>
 
-            <p className="text-sm leading-7 text-stone-500">
-              {step === 1
-                ? "برای ادامه خرید و دسترسی به خدمات فروشگاه، شماره همراه خود را وارد کنید."
-                : `کد ۶ رقمی ارسال‌شده به شماره ${number} را وارد کنید.`}
+            <p className="mt-1.5 text-xs leading-6 text-[#646362]">
+              {step === 1 ? (
+                "برای ادامه خرید و دسترسی به حساب کاربری، شماره همراه خود را وارد کنید."
+              ) : (
+                <>
+                  کد ۶ رقمی ارسال‌شده به{" "}
+                  <span
+                    dir="ltr"
+                    className="inline-block font-mono font-semibold text-[#1E413C]"
+                  >
+                    {number}
+                  </span>{" "}
+                  را وارد کنید.
+                </>
+              )}
             </p>
           </div>
 
-          {/* Step 1 */}
+          {/* Step 1: Phone Number */}
           {step === 1 && (
             <form
               action={sendAction}
               onSubmit={() => {
                 sendRequested.current = true;
               }}
-              className="space-y-4"
+              className="space-y-3.5"
             >
-              <div>
-                <input
-                  id="number"
-                  type="tel"
-                  name="number"
-                  placeholder="0912 000 0000"
-                  value={number}
-                  onChange={(e) => setNumber(e.target.value)}
-                  required
-                  minLength={11}
-                  maxLength={11}
-                  pattern="09[0-9]{9}"
-                  dir="ltr"
-                  autoComplete="tel"
-                  className="h-12 w-full rounded-lg border border-brand-light-gray bg-brand-cool-white px-4 text-sm text-brand-black outline-none transition placeholder:text-stone-400 focus:border-brand-green focus:ring-2 focus:ring-brand-green/10"
-                />
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="number"
+                  className="block text-[11px] font-medium text-[#646362]"
+                >
+                  شماره موبایل
+                </label>
+
+                <div className="relative">
+                  <Phone
+                    size={16}
+                    strokeWidth={1.6}
+                    className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8B918E]"
+                  />
+
+                  <input
+                    id="number"
+                    type="tel"
+                    name="number"
+                    placeholder="09120000000"
+                    value={number}
+                    onChange={handleNumberChange}
+                    required
+                    minLength={11}
+                    maxLength={11}
+                    pattern="09[0-9]{9}"
+                    dir="ltr"
+                    inputMode="numeric"
+                    autoComplete="tel"
+                    className="h-11 w-full border border-[#DFE3E0] bg-[#FAFBFA] pr-10 pl-4 text-center font-mono text-sm tracking-[0.15em] text-[#1A1A1A] outline-none transition placeholder:tracking-normal placeholder:text-[#A0A5A2] focus:border-[#1E413C] focus:bg-white focus:ring-2 focus:ring-[#1E413C]/10"
+                  />
+                </div>
               </div>
 
               {sendState.error && (
-                <p className="text-xs leading-6 text-brand-burgundy">
-                  {sendState.error}
-                </p>
+                <div className="flex items-start gap-2 border border-brand-burgundy/20 bg-brand-burgundy/[0.04] px-3 py-2 text-xs leading-5 text-brand-burgundy">
+                  <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                  <span>{sendState.error}</span>
+                </div>
               )}
 
               {sendState.remainingSeconds > 0 && (
-                <p className="text-xs leading-6 text-brand-stone-gray">
-                  امکان ارسال مجدد تا {sendState.remainingSeconds} ثانیه دیگر
-                  وجود ندارد.
+                <p className="text-center text-xs leading-5 text-[#646362]">
+                  امکان ارسال مجدد تا{" "}
+                  <span className="font-bold tabular-nums text-[#1E413C]">
+                    {sendState.remainingSeconds}
+                  </span>{" "}
+                  ثانیه دیگر.
                 </p>
               )}
 
               <button
                 type="submit"
                 disabled={isSending}
-                className="h-12 w-full rounded-lg bg-brand-green text-sm font-medium text-white transition duration-300 hover:bg-brand-green-hover disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-11 w-full items-center justify-center gap-2 bg-[#1E413C] text-xs font-medium tracking-wide text-white transition duration-300 hover:bg-[#152E2B] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isSending ? "در حال ارسال..." : "ارسال کد ورود"}
+                {isSending ? (
+                  <>
+                    <LoaderCircle size={16} className="animate-spin" />
+                    در حال ارسال کد...
+                  </>
+                ) : (
+                  "دریافت کد تأیید"
+                )}
               </button>
             </form>
           )}
 
-          {/* Step 2 */}
+          {/* Step 2: OTP Verification */}
           {step === 2 && (
-            <form action={verifyAction} className="space-y-4">
+            <form action={verifyAction} className="space-y-3.5">
               <input type="hidden" name="number" value={number} />
 
-              <div>
-                <input
-                  id="code"
-                  type="text"
-                  name="code"
-                  placeholder="کد ۶ رقمی"
-                  value={code}
-                  onChange={handleCodeChange}
-                  required
-                  minLength={6}
-                  maxLength={6}
-                  pattern="[0-9]{6}"
-                  dir="ltr"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  className="h-12 w-full rounded-lg border border-brand-light-gray bg-brand-cool-white px-4 text-center text-lg tracking-[0.5em] text-brand-black outline-none transition placeholder:tracking-normal placeholder:text-stone-400 focus:border-brand-green focus:ring-2 focus:ring-brand-green/10"
-                />
-              </div>
-              {sendState.devOtp && (
-                <div className="rounded-lg border border-brand-green/20 bg-brand-green/5 p-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-stone-500">
-                      کد تأیید تست (Development)
-                    </span>
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="code"
+                  className="block text-[11px] font-medium text-[#646362]"
+                >
+                  کد یک‌بارمصرف ۶ رقمی
+                </label>
 
-                    <span
-                      dir="ltr"
-                      className="font-mono text-lg font-bold tracking-[0.3em] text-brand-green"
-                    >
-                      {sendState.devOtp}
-                    </span>
-                  </div>
+                <div className="relative">
+                  <ShieldCheck
+                    size={16}
+                    strokeWidth={1.6}
+                    className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8B918E]"
+                  />
+
+                  <input
+                    id="code"
+                    type="text"
+                    name="code"
+                    placeholder="••••••"
+                    value={code}
+                    onChange={handleCodeChange}
+                    required
+                    minLength={6}
+                    maxLength={6}
+                    pattern="[0-9]{6}"
+                    dir="ltr"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    className="h-11 w-full border border-[#DFE3E0] bg-[#FAFBFA] pr-10 pl-4 text-center font-mono text-lg font-semibold tracking-[0.55em] text-[#1E413C] outline-none transition placeholder:tracking-[0.4em] placeholder:text-[#B0B5B2] focus:border-[#1E413C] focus:bg-white focus:ring-2 focus:ring-[#1E413C]/10"
+                  />
                 </div>
-              )}
+              </div>
+
               {verifyState.error && (
-                <p className="text-xs leading-6 text-brand-burgundy">
-                  {verifyState.error}
-                </p>
+                <div className="flex items-start gap-2 border border-brand-burgundy/20 bg-brand-burgundy/[0.04] px-3 py-2 text-xs leading-5 text-brand-burgundy">
+                  <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                  <span>{verifyState.error}</span>
+                </div>
               )}
 
               {verifyState.success && (
-                <p className="text-xs leading-6 text-brand-green">
+                <div className="flex items-center justify-center gap-2 border border-[#1E413C]/20 bg-[#E8EFED] px-3 py-2 text-xs font-medium text-[#1E413C]">
+                  <Check size={15} />
                   با موفقیت وارد حساب کاربری شدید.
-                </p>
+                </div>
               )}
 
               <button
                 type="submit"
                 disabled={isVerifying || code.length !== 6}
-                className="h-12 w-full rounded-lg bg-brand-green text-sm font-medium text-white transition duration-300 hover:bg-brand-green-hover disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-11 w-full items-center justify-center gap-2 bg-[#1E413C] text-xs font-medium tracking-wide text-white transition duration-300 hover:bg-[#152E2B] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isVerifying ? "در حال ورود..." : "ورود به حساب"}
+                {isVerifying ? (
+                  <>
+                    <LoaderCircle size={16} className="animate-spin" />
+                    در حال بررسی...
+                  </>
+                ) : (
+                  "ورود به حساب کاربری"
+                )}
               </button>
 
               <button
                 type="button"
                 onClick={handleChangeNumber}
                 disabled={isVerifying}
-                className="w-full py-2 text-xs text-stone-500 transition hover:text-brand-green disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-1.5 py-1.5 text-xs text-[#646362] transition hover:text-[#1E413C] disabled:opacity-50"
               >
-                ویرایش شماره همراه
+                <ArrowRight size={13} />
+                تغییر شماره همراه
               </button>
             </form>
           )}
 
-          {/* Footer */}
-          <div className="mt-7 border-t border-brand-light-gray pt-5">
-            <p className="text-center text-[11px] leading-6 text-stone-400">
+          {/* Terms */}
+          <div className="mt-5 border-t border-[#E9ECEA] pt-4">
+            <p className="text-center text-[10px] leading-5 text-[#8B918E]">
               با ورود به حساب کاربری، شرایط و قوانین استفاده از فروشگاه را
               می‌پذیرید.
             </p>
           </div>
         </section>
 
-        {/* Bottom Branding */}
-        <footer className="mt-6 text-center">
-          <p className="text-[10px] tracking-wider text-brand-stone-gray">
-            تجربه‌ای متفاوت از انتخاب و خرید
+        {/* Bottom Signature */}
+        <footer className="mt-4 text-center">
+          <p dir="ltr" className="text-[9px] tracking-[0.35em] text-[#999E9B]">
+            MONOWEAR · EST. 2026
           </p>
         </footer>
       </div>
-    </main>
+    </div>
   );
 }

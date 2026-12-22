@@ -192,9 +192,6 @@ export default function AddProductForm({ categories = [], brands = [] }) {
     });
   }
 
-  // Update automatic SKUs when product information changes.
-  // Manually edited SKUs are preserved.
-
   useEffect(() => {
     setVariants((current) => {
       let changed = false;
@@ -399,6 +396,11 @@ export default function AddProductForm({ categories = [], brands = [] }) {
 
     const formData = new FormData(event.currentTarget);
 
+    // ارسال تمام تصاویر انتخاب‌شده به Server Action
+    images.forEach((file) => {
+      formData.append("images", file);
+    });
+
     startTransition(() => {
       formAction(formData);
     });
@@ -427,8 +429,6 @@ export default function AddProductForm({ categories = [], brands = [] }) {
         )}
       />
 
-      <input type="hidden" name="imageCount" value={images.length} />
-
       {/* ====================================== */}
       {/* Server response */}
       {/* ====================================== */}
@@ -439,7 +439,7 @@ export default function AddProductForm({ categories = [], brands = [] }) {
           className={`rounded-2xl border p-4 text-sm font-medium leading-7 ${
             state.success
               ? "border-brand-green/20 bg-brand-green/5 text-brand-green"
-              : "border-brand-burgundy/20 bg-brand-bburgundy/5 text-brand-burgundy"
+              : "border-brand-burgundy/20 bg-brand-burgundy/5 text-brand-burgundy"
           }`}
         >
           <div className="flex items-start gap-2">
@@ -672,8 +672,6 @@ export default function AddProductForm({ categories = [], brands = [] }) {
               </span>
             </div>
 
-            {/* Size selector */}
-
             <div className="mt-4 flex flex-wrap gap-2">
               {availableSizes.map((size) => {
                 const active = variants.some((item) => item.size === size);
@@ -696,8 +694,6 @@ export default function AddProductForm({ categories = [], brands = [] }) {
                 );
               })}
             </div>
-
-            {/* Variant list */}
 
             {variants.length > 0 && (
               <div className="mt-6 space-y-3">
@@ -776,8 +772,6 @@ export default function AddProductForm({ categories = [], brands = [] }) {
                       </Field>
                     </div>
 
-                    {/* SKU status and reset */}
-
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 text-[11px]">
                         {variant.skuEdited ? (
@@ -813,8 +807,6 @@ export default function AddProductForm({ categories = [], brands = [] }) {
                     </div>
                   </div>
                 ))}
-
-                {/* Total stock */}
 
                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-brand-green p-4 text-white">
                   <div>
@@ -956,13 +948,9 @@ export default function AddProductForm({ categories = [], brands = [] }) {
           <Field label="قواره لباس">
             <select name="fit" defaultValue="" className={inputClass}>
               <option value="">انتخاب قواره لباس</option>
-
               <option value="oversized">لش (قواره بزرگ و گشاد)</option>
-
               <option value="regular">استاندارد (قواره معمولی)</option>
-
               <option value="slim">جذب (قواره اندامی)</option>
-
               <option value="relaxed">آزاد (راحت و کمی گشاد)</option>
             </select>
           </Field>
@@ -988,13 +976,9 @@ export default function AddProductForm({ categories = [], brands = [] }) {
           <Field label="روش شست‌وشو">
             <select name="washingMethod" defaultValue="" className={inputClass}>
               <option value="">انتخاب روش شست‌وشو</option>
-
               <option value="machine">شست‌وشو با ماشین لباسشویی</option>
-
               <option value="hand">شست‌وشو با دست</option>
-
               <option value="dry-clean">خشکشویی</option>
-
               <option value="no-wash">عدم شست‌وشو</option>
             </select>
           </Field>
@@ -1016,7 +1000,6 @@ export default function AddProductForm({ categories = [], brands = [] }) {
           <Field label="نحوه خشک‌کردن">
             <select name="dryingMethod" defaultValue="" className={inputClass}>
               <option value="">انتخاب روش خشک‌کردن</option>
-
               <option value="shade">خشک‌کردن در سایه</option>
               <option value="flat">خشک‌کردن روی سطح صاف</option>
               <option value="hanger">آویزان کردن</option>
@@ -1028,7 +1011,6 @@ export default function AddProductForm({ categories = [], brands = [] }) {
           <Field label="نحوه اتوکشی">
             <select name="ironingMethod" defaultValue="" className={inputClass}>
               <option value="">انتخاب روش اتوکشی</option>
-
               <option value="low">حرارت کم</option>
               <option value="medium">حرارت متوسط</option>
               <option value="high">حرارت زیاد</option>

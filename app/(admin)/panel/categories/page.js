@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   Plus,
@@ -8,7 +9,6 @@ import {
   FolderOpen,
   Hash,
   Pencil,
-  Trash2,
   ArrowUpLeft,
 } from "lucide-react";
 
@@ -167,9 +167,21 @@ export default async function CategoriesPage() {
                         >
                           <td className="px-6 py-5">
                             <div className="flex items-center gap-3">
-                              <div className="flex size-10 items-center justify-center rounded-xl bg-brand-warm-cream text-brand-green">
-                                <Package size={19} />
-                              </div>
+                              {category.imageUrl ? (
+                                <div className="relative size-10 shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
+                                  <Image
+                                    src={category.imageUrl}
+                                    alt={category.name}
+                                    fill
+                                    sizes="40px"
+                                    className="object-cover"
+                                  />
+                                </div>
+                              ) : (
+                                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-warm-cream text-brand-green">
+                                  <Package size={19} />
+                                </div>
+                              )}
 
                               <span className="text-sm font-bold text-[#1A1A1A]">
                                 {category.name}
@@ -203,6 +215,13 @@ export default async function CategoriesPage() {
 
                           <td className="px-6 py-5">
                             <div className="flex items-center justify-end gap-2">
+                              <Link
+                                href={`/panel/categories/edit/${category.id}`}
+                                title="ویرایش دسته‌بندی"
+                                className="flex size-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition hover:border-brand-green hover:bg-brand-green/5 hover:text-brand-green"
+                              >
+                                <Pencil size={16} />
+                              </Link>
                               <DeleteCategoryButton id={category.id} />
                             </div>
                           </td>
@@ -225,9 +244,21 @@ export default async function CategoriesPage() {
                     <article key={category.id} className="space-y-4 p-4">
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-3">
-                          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-warm-cream text-brand-green">
-                            <Package size={20} />
-                          </div>
+                          {category.imageUrl ? (
+                            <div className="relative size-11 shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
+                              <Image
+                                src={category.imageUrl}
+                                alt={category.name}
+                                fill
+                                sizes="44px"
+                                className="object-cover"
+                              />
+                            </div>
+                          ) : (
+                            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-warm-cream text-brand-green">
+                              <Package size={20} />
+                            </div>
+                          )}
 
                           <div className="min-w-0">
                             <h3 className="truncate text-sm font-bold text-[#1A1A1A]">
@@ -255,14 +286,14 @@ export default async function CategoriesPage() {
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            disabled
-                            title="حذف به‌زودی"
-                            className="rounded-lg border border-gray-200 p-2 text-gray-400"
+                          <Link
+                            href={`/panel/categories/edit/${category.id}`}
+                            title="ویرایش دسته‌بندی"
+                            className="flex size-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition hover:border-brand-green hover:text-brand-green"
                           >
-                            <Trash2 size={16} />
-                          </button>
+                            <Pencil size={16} />
+                          </Link>
+                          <DeleteCategoryButton id={category.id} />
                         </div>
                       </div>
                     </article>
