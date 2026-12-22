@@ -112,8 +112,6 @@ function MonowearLogo({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* Iconic Signature Dot */}
-      <circle cx="415" cy="48" r="5" className={dotColor} />
     </svg>
   );
 }
