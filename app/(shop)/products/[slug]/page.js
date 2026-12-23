@@ -106,7 +106,6 @@ const CARE_META = {
     type: "note",
     tone: "text-[#4A4E4C] bg-[#FAFBFA] border-[#E9ECEA]",
   },
-  // کلیدهای جایگزین
   wash: { label: "شستشو", icon: Droplets, order: 1, type: "grid" },
   washing: { label: "شستشو", icon: Droplets, order: 1, type: "grid" },
   temperature: { label: "دمای آب", icon: Thermometer, order: 2, type: "grid" },
@@ -488,12 +487,15 @@ export default async function ProductPage({ params }) {
     : 0;
 
   return (
-    <main className="min-h-screen bg-[#FAFBFA] text-[#1A1A1A]" dir="rtl">
-      <div className="mx-auto max-w-[1440px] px-4 pb-20 pt-6 sm:px-7 sm:pt-10 lg:px-12">
+    <main
+      className="min-h-screen scroll-smooth bg-[#FAFBFA] text-[#1A1A1A]"
+      dir="rtl"
+    >
+      <div className="mx-auto max-w-[1440px] px-3.5 pb-14 pt-4 sm:px-7 sm:pb-20 sm:pt-10 lg:px-12">
         {/* Breadcrumb */}
         <nav
           aria-label="مسیر صفحه"
-          className="mb-8 flex flex-wrap items-center gap-2 border-b border-[#E9ECEA] pb-4 text-[11px] text-[#858A87]"
+          className="mb-4 flex flex-wrap items-center gap-1.5 border-b border-[#E9ECEA] pb-3 text-[11px] text-[#858A87] sm:mb-8 sm:gap-2 sm:pb-4"
         >
           <Link href="/" className="transition hover:text-[#1E413C]">
             خانه
@@ -534,36 +536,36 @@ export default async function ProductPage({ params }) {
         </nav>
 
         {/* Main Product Section */}
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-16">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-4 sm:gap-8 lg:grid-cols-2 lg:gap-16">
           {/* Product Images */}
-          <section className="min-w-0">
+          <section className="min-w-0 scroll-mt-20 touch-pan-y">
             <Slider images={sliderImages} />
           </section>
 
           {/* Product Information */}
-          <section className="flex min-w-0 flex-col bg-white p-5 sm:p-8 lg:sticky lg:top-10 lg:bg-transparent lg:p-0">
+          <section className="flex min-w-0 flex-col bg-white p-3.5 sm:p-7 lg:sticky lg:top-10 lg:bg-transparent lg:p-0">
             {/* Brand & Minimal Tags */}
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-5 sm:gap-3">
+              <div className="flex items-center gap-2.5 sm:gap-3">
                 <Link
                   href={`/products?query=${encodeURIComponent(product.brand_name || "")}`}
-                  className="text-xs font-bold tracking-[0.28em] text-[#1E413C] transition hover:opacity-75"
+                  className="text-xs font-bold tracking-[0.24em] text-[#1E413C] transition hover:opacity-75 sm:tracking-[0.28em]"
                 >
                   {product.brand_name || "MONOWEAR"}
                 </Link>
 
-                <span className="h-px w-8 bg-[#1E413C]/25" />
+                <span className="h-px w-6 bg-[#1E413C]/25 sm:w-8" />
 
                 <span className="text-[10px] tracking-[0.2em] text-[#8B918E]">
                   COLLECTION
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 {product.category_name && product.category_slug && (
                   <Link
                     href={`/products?category=${product.category_slug}`}
-                    className="border border-[#E9ECEA] bg-white px-2.5 py-1 text-[10px] font-medium text-[#555] transition hover:border-[#1E413C] hover:text-[#1E413C]"
+                    className="border border-[#E9ECEA] bg-white px-2 py-0.5 text-[10px] font-medium text-[#555] transition hover:border-[#1E413C] hover:text-[#1E413C] sm:px-2.5 sm:py-1"
                   >
                     {product.category_name}
                   </Link>
@@ -572,7 +574,7 @@ export default async function ProductPage({ params }) {
                 {genderLabel && (
                   <Link
                     href={`/products?gender=${product.gender}`}
-                    className="bg-[#1E413C] px-2.5 py-1 text-[10px] font-medium text-white transition hover:bg-[#152E2B]"
+                    className="bg-[#1E413C] px-2 py-0.5 text-[10px] font-medium text-white transition hover:bg-[#152E2B] sm:px-2.5 sm:py-1"
                   >
                     {genderLabel}
                   </Link>
@@ -582,23 +584,23 @@ export default async function ProductPage({ params }) {
 
             {/* Product Title & Summary */}
             <div>
-              <h1 className="text-2xl font-medium leading-relaxed tracking-tight text-[#1A1A1A] sm:text-3xl">
+              <h1 className="text-xl font-medium leading-snug tracking-tight text-[#1A1A1A] sm:text-3xl sm:leading-relaxed">
                 {product.name}
               </h1>
 
               {product.description && (
-                <p className="mt-3 max-w-lg text-sm leading-8 text-[#646362]">
+                <p className="mt-2 max-w-lg text-[13px] leading-6 text-[#646362] sm:mt-3 sm:text-sm sm:leading-8">
                   {product.description}
                 </p>
               )}
             </div>
 
             {/* Price Block */}
-            <div className="mt-7 border-y border-[#E9ECEA] py-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <div className="flex flex-wrap items-baseline gap-3">
+            <div className="mt-4 border-y border-[#E9ECEA] py-3.5 sm:mt-7 sm:py-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2.5 sm:gap-3">
+                <div className="flex flex-wrap items-baseline gap-2.5 sm:gap-3">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-2xl font-bold tabular-nums tracking-tight text-[#1E413C] sm:text-3xl">
+                    <span className="text-xl font-bold tabular-nums tracking-tight text-[#1E413C] sm:text-3xl">
                       {formatPrice(product.price)}
                     </span>
                     <span className="text-xs font-medium text-[#858A87]">
@@ -607,14 +609,14 @@ export default async function ProductPage({ params }) {
                   </div>
 
                   {hasDiscount && (
-                    <span className="text-sm tabular-nums text-[#999E9B] line-through">
+                    <span className="text-xs tabular-nums text-[#999E9B] line-through sm:text-sm">
                       {formatPrice(product.compare_at_price)} تومان
                     </span>
                   )}
                 </div>
 
                 {hasDiscount && discountPercent > 0 && (
-                  <span className="bg-brand-burgundy px-2.5 py-1 text-[11px] font-medium tabular-nums text-white">
+                  <span className="bg-brand-burgundy px-2 py-0.5 text-[11px] font-medium tabular-nums text-white sm:px-2.5 sm:py-1">
                     {new Intl.NumberFormat("fa-IR").format(discountPercent)}٪
                     تخفیف
                   </span>
@@ -623,50 +625,54 @@ export default async function ProductPage({ params }) {
             </div>
 
             {/* Purchase Section */}
-            <ProductPurchase productId={product.id} variants={variants} />
+            <div className="mt-3 sm:mt-4">
+              <ProductPurchase productId={product.id} variants={variants} />
+            </div>
 
             {/* Share Section */}
-            <ShareProduct
-              title={product.name}
-              description={product.description}
-              url={productUrl}
-              price={product.price}
-            />
+            <div className="mt-2 sm:mt-3">
+              <ShareProduct
+                title={product.name}
+                description={product.description}
+                url={productUrl}
+                price={product.price}
+              />
+            </div>
 
             {/* Service Promises */}
-            <div className="mt-6 grid grid-cols-3 divide-x divide-x-reverse divide-[#E9ECEA] border border-[#E9ECEA] bg-white px-2 py-5">
-              <div className="flex flex-col items-center gap-2 px-1 text-center">
-                <Truck size={18} strokeWidth={1.6} className="text-[#1E413C]" />
-                <span className="text-[10px] leading-5 text-[#646362] sm:text-xs">
+            <div className="mt-4 grid grid-cols-3 divide-x divide-x-reverse divide-[#E9ECEA] border border-[#E9ECEA] bg-white px-1.5 py-3 sm:mt-6 sm:px-2 sm:py-5">
+              <div className="flex flex-col items-center gap-1.5 px-1 text-center sm:gap-2">
+                <Truck size={17} strokeWidth={1.6} className="text-[#1E413C]" />
+                <span className="text-[10px] leading-4 text-[#646362] sm:text-xs sm:leading-5">
                   ارسال به سراسر کشور
                 </span>
               </div>
 
-              <div className="flex flex-col items-center gap-2 px-1 text-center">
+              <div className="flex flex-col items-center gap-1.5 px-1 text-center sm:gap-2">
                 <ShieldCheck
-                  size={18}
+                  size={17}
                   strokeWidth={1.6}
                   className="text-[#1E413C]"
                 />
-                <span className="text-[10px] leading-5 text-[#646362] sm:text-xs">
+                <span className="text-[10px] leading-4 text-[#646362] sm:text-xs sm:leading-5">
                   تضمین کیفیت محصول
                 </span>
               </div>
 
-              <div className="flex flex-col items-center gap-2 px-1 text-center">
+              <div className="flex flex-col items-center gap-1.5 px-1 text-center sm:gap-2">
                 <RotateCcw
-                  size={18}
+                  size={17}
                   strokeWidth={1.6}
                   className="text-[#1E413C]"
                 />
-                <span className="text-[10px] leading-5 text-[#646362] sm:text-xs">
+                <span className="text-[10px] leading-4 text-[#646362] sm:text-xs sm:leading-5">
                   پشتیبانی سفارش
                 </span>
               </div>
             </div>
 
             {/* Product Information Accordions */}
-            <div className="mt-9 border-t border-[#E9ECEA]">
+            <div className="mt-5 border-t border-[#E9ECEA] sm:mt-9">
               {product.about && (
                 <Accordion title="جزئیات و مشخصات محصول">
                   <p className="whitespace-pre-line text-sm leading-8 text-[#646362]">
@@ -690,7 +696,6 @@ export default async function ProductPage({ params }) {
               {hasCareSection && (
                 <Accordion title="راهنمای شستشو و نگهداری">
                   <div className="space-y-4 pt-1">
-                    {/* مشخصات فنی شستشو با آیکون (گرید دو ستونه) */}
                     {careGrid.length > 0 && (
                       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         {careGrid.map((item) => {
@@ -717,7 +722,6 @@ export default async function ProductPage({ params }) {
                       </div>
                     )}
 
-                    {/* توصیه‌ها، موارد منع و توضیحات تکمیلی */}
                     {careNotes.length > 0 && (
                       <div className="space-y-2.5">
                         {careNotes.map((item) => {
@@ -758,11 +762,11 @@ export default async function ProductPage({ params }) {
             </div>
 
             {/* Minimal Brand Signature */}
-            <div className="mt-8 border-t border-[#E9ECEA] pt-6 text-center">
+            <div className="mt-5 border-t border-[#E9ECEA] pt-4 text-center sm:mt-8 sm:pt-6">
               <span className="text-[10px] font-semibold tracking-[0.4em] text-[#1E413C]/70">
                 MONOWEAR
               </span>
-              <p className="mt-2 text-[9px] tracking-[0.25em] text-[#8B918E]">
+              <p className="mt-1.5 text-[9px] tracking-[0.25em] text-[#8B918E] sm:mt-2">
                 BEYOND THE ORDINARY
               </p>
             </div>
@@ -820,10 +824,10 @@ async function RelatedProducts({ categoryId, categorySlug, currentProductId }) {
   if (!related.length) return null;
 
   return (
-    <section className="mx-auto mt-20 max-w-7xl border-t border-[#E9ECEA] pt-12">
-      <div className="mb-7 flex items-end justify-between gap-3">
+    <section className="mx-auto mt-10 max-w-7xl border-t border-[#E9ECEA] pt-8 sm:mt-20 sm:pt-12">
+      <div className="mb-5 flex items-end justify-between gap-3 sm:mb-7">
         <div>
-          <p className="mb-1.5 text-[9px] tracking-[0.25em] text-[#8B918E]">
+          <p className="mb-1 text-[9px] tracking-[0.25em] text-[#8B918E] sm:mb-1.5">
             RELATED ITEMS
           </p>
           <h2 className="text-lg font-medium text-[#1A1A1A] sm:text-2xl">
@@ -841,7 +845,7 @@ async function RelatedProducts({ categoryId, categorySlug, currentProductId }) {
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-6">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-4 lg:gap-x-6">
         {related.map((item) => (
           <Link
             key={item.id}
@@ -905,9 +909,9 @@ async function RelatedProducts({ categoryId, categorySlug, currentProductId }) {
 
 function RelatedProductsSkeleton() {
   return (
-    <section className="mx-auto mt-20 max-w-7xl border-t border-[#E9ECEA] pt-12">
-      <div className="mb-7 h-7 w-40 animate-pulse bg-[#EAECEB]" />
-      <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-6">
+    <section className="mx-auto mt-10 max-w-7xl border-t border-[#E9ECEA] pt-8 sm:mt-20 sm:pt-12">
+      <div className="mb-5 h-7 w-40 animate-pulse bg-[#EAECEB] sm:mb-7" />
+      <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-4 lg:gap-x-6">
         {[...Array(4)].map((_, i) => (
           <div key={i} className="space-y-3">
             <div className="aspect-[3/4] w-full animate-pulse bg-[#EAECEB]" />

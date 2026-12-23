@@ -1,13 +1,7 @@
-
 "use client";
 
 import Image from "next/image";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import useEmblaCarousel from "embla-carousel-react";
 
@@ -22,21 +16,13 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-import {
-  TransformWrapper,
-  TransformComponent,
-} from "react-zoom-pan-pinch";
+import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 
 // ========================================
 // PRODUCT LIGHTBOX
 // ========================================
 
-function ProductLightbox({
-  images,
-  open,
-  initialIndex,
-  onClose,
-}) {
+function ProductLightbox({ images, open, initialIndex, onClose }) {
   const [activeIndex, setActiveIndex] = useState(initialIndex);
   const [scale, setScale] = useState(1);
 
@@ -46,13 +32,10 @@ function ProductLightbox({
   }, [images.length]);
 
   const prevImage = useCallback(() => {
-    setActiveIndex(
-      (prev) => (prev - 1 + images.length) % images.length,
-    );
+    setActiveIndex((prev) => (prev - 1 + images.length) % images.length);
     setScale(1);
   }, [images.length]);
 
-  // Reset index when modal opens
   useEffect(() => {
     if (open) {
       setActiveIndex(initialIndex);
@@ -60,56 +43,43 @@ function ProductLightbox({
     }
   }, [open, initialIndex]);
 
-  // Keyboard + Body Scroll
   useEffect(() => {
     if (!open) return;
 
     const previousOverflow = document.body.style.overflow;
-
     document.body.style.overflow = "hidden";
 
     function handleKeyDown(e) {
       if (e.key === "Escape") onClose();
-
       if (e.key === "ArrowRight") prevImage();
-
       if (e.key === "ArrowLeft") nextImage();
     }
 
     window.addEventListener("keydown", handleKeyDown);
-
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [open, onClose, nextImage, prevImage]);
 
-  // Swipe Navigation
   const touchStart = (e) => {
     const touch = e.touches[0];
-
     e.currentTarget.dataset.touchX = touch.clientX;
     e.currentTarget.dataset.touchY = touch.clientY;
   };
 
   const touchEnd = (e) => {
-    // هنگام Zoom، جابه‌جایی تصویر ممنوع است
     if (scale > 1.05) return;
 
     const startX = Number(e.currentTarget.dataset.touchX);
     const startY = Number(e.currentTarget.dataset.touchY);
-
     const endX = e.changedTouches[0].clientX;
     const endY = e.changedTouches[0].clientY;
 
     const diffX = endX - startX;
     const diffY = endY - startY;
 
-    // فقط Swipe افقی
-    if (
-      Math.abs(diffX) > 65 &&
-      Math.abs(diffX) > Math.abs(diffY) * 1.3
-    ) {
+    if (Math.abs(diffX) > 65 && Math.abs(diffX) > Math.abs(diffY) * 1.3) {
       if (diffX > 0) prevImage();
       else nextImage();
     }
@@ -131,8 +101,8 @@ function ProductLightbox({
         className="flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-4 sm:px-7"
         onClick={(e) => e.stopPropagation()}
       >
-        <span className="text-xs font-semibold tracking-[0.3em] text-white/80">
-          M BRAND
+        <span className="text-xs font-semibold tracking-[0.35em] text-white/85">
+          MONOWEAR
         </span>
 
         <span className="text-xs tabular-nums text-white/60">
@@ -156,49 +126,36 @@ function ProductLightbox({
         onTouchStart={touchStart}
         onTouchEnd={touchEnd}
       >
-        {/* Previous */}
         {images.length > 1 && (
           <button
             type="button"
             onClick={prevImage}
             aria-label="تصویر قبلی"
-            className="absolute left-2 z-20 flex size-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20 sm:left-6 sm:size-12"
+            className="absolute left-2 z-20 flex size-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition hover:bg-white/20 sm:left-5 sm:size-12"
           >
             <ChevronLeft size={24} />
           </button>
         )}
 
-        {/* Zoomable Image */}
         <TransformWrapper
           key={activeIndex}
           initialScale={1}
           minScale={1}
           maxScale={4}
           centerOnInit
-          doubleClick={{
-            mode: "toggle",
-            step: 2,
-          }}
-          wheel={{
-            step: 0.15,
-          }}
-          pinch={{
-            step: 5,
-          }}
-          panning={{
-            disabled: false,
-          }}
-          onTransformed={(_, state) => {
-            setScale(state.scale);
-          }}
+          doubleClick={{ mode: "toggle", step: 2 }}
+          wheel={{ step: 0.15 }}
+          pinch={{ step: 5 }}
+          panning={{ disabled: false }}
+          onTransformed={(_, state) => setScale(state.scale)}
         >
           {({ zoomIn, zoomOut, resetTransform }) => (
             <>
               <TransformComponent
                 wrapperClass="!h-full !w-full"
-                contentClass="!h-full !w-full flex items-center justify-center"
+                contentClass="!h-full !w-full flex items-center justify-center p-2 sm:p-4"
               >
-                <div className="relative h-[72vh] w-[88vw] max-w-5xl">
+                <div className="relative h-[78vh] w-[94vw] sm:h-[calc(100vh-11rem)] sm:w-[calc(100vw-8rem)]">
                   <Image
                     src={images[activeIndex].url}
                     alt={
@@ -214,9 +171,8 @@ function ProductLightbox({
                 </div>
               </TransformComponent>
 
-              {/* Zoom Controls */}
               <div
-                className="absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/10 bg-[#252525]/90 p-1.5 shadow-xl backdrop-blur-md"
+                className="absolute bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/10 bg-[#252525]/90 p-1.5 shadow-xl backdrop-blur-md"
                 onClick={(e) => e.stopPropagation()}
               >
                 <button
@@ -250,13 +206,12 @@ function ProductLightbox({
           )}
         </TransformWrapper>
 
-        {/* Next */}
         {images.length > 1 && (
           <button
             type="button"
             onClick={nextImage}
             aria-label="تصویر بعدی"
-            className="absolute right-2 z-20 flex size-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20 sm:right-6 sm:size-12"
+            className="absolute right-2 z-20 flex size-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition hover:bg-white/20 sm:right-5 sm:size-12"
           >
             <ChevronRight size={24} />
           </button>
@@ -266,7 +221,7 @@ function ProductLightbox({
       {/* Thumbnails */}
       {images.length > 1 && (
         <div
-          className="flex shrink-0 items-center justify-center gap-2 overflow-x-auto border-t border-white/10 px-4 py-4"
+          className="flex shrink-0 items-center justify-center gap-2 overflow-x-auto border-t border-white/10 px-4 py-3"
           onClick={(e) => e.stopPropagation()}
         >
           {images.map((image, index) => (
@@ -310,35 +265,28 @@ export default function Slider({ images = [] }) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
-  // Valid Images
   const validImages = useMemo(() => {
     return images.filter(
-      (image) =>
-        typeof image?.url === "string" &&
-        image.url.trim().length > 0,
+      (image) => typeof image?.url === "string" && image.url.trim().length > 0,
     );
   }, [images]);
 
-  // Embla
   const [emblaRef, emblaApi] = useEmblaCarousel({
     axis: "y",
     loop: validImages.length > 1,
     direction: "rtl",
     align: "start",
+    dragFree: false,
   });
 
-  // Sync Selected Index
   const onSelect = useCallback(() => {
     if (!emblaApi) return;
-
     setSelectedIndex(emblaApi.selectedScrollSnap());
   }, [emblaApi]);
 
   useEffect(() => {
     if (!emblaApi) return;
-
     onSelect();
-
     emblaApi.on("select", onSelect);
     emblaApi.on("reInit", onSelect);
 
@@ -348,24 +296,19 @@ export default function Slider({ images = [] }) {
     };
   }, [emblaApi, onSelect]);
 
-  // Open Lightbox
   const openLightbox = (index) => {
     setLightboxIndex(index);
     setLightboxOpen(true);
   };
 
-  // Empty State
   if (!validImages.length) {
     return (
-      <div className="flex aspect-[4/5] w-full items-center justify-center rounded-2xl bg-[#F3F5F4] text-sm text-gray-400">
+      <div className="flex aspect-[4/5] w-full items-center justify-center rounded-2xl bg-[#F3F5F4] text-sm text-gray-500">
         <div className="flex flex-col items-center gap-2">
-          <span className="text-4xl font-light text-brand-green">
-            M.
+          <span className="text-sm font-semibold tracking-[0.35em] text-[#1E413C]">
+            MONOWEAR
           </span>
-
-          <span>
-            تصویری برای این محصول ثبت نشده است.
-          </span>
+          <span>تصویری برای این محصول ثبت نشده است.</span>
         </div>
       </div>
     );
@@ -382,9 +325,9 @@ export default function Slider({ images = [] }) {
           {/* Vertical Image Slider */}
           <div
             ref={emblaRef}
-            className="h-[400px] overflow-hidden sm:h-[500px]"
+            className="h-[390px] overflow-hidden sm:h-[470px] lg:h-[540px]"
           >
-            <div className="flex h-full flex-col touch-pan-y">
+            <div className="flex h-full flex-col touch-pan-x">
               {validImages.map((image, index) => (
                 <div
                   key={image.id ?? `${image.url}-${index}`}
@@ -398,18 +341,14 @@ export default function Slider({ images = [] }) {
                   >
                     <Image
                       src={image.url}
-                      alt={
-                        image.alt ||
-                        `تصویر ${index + 1} محصول`
-                      }
+                      alt={image.alt || `تصویر ${index + 1} محصول`}
                       fill
-                      sizes="(min-width: 768px) 672px, 100vw"
+                      sizes="(min-width: 1024px) 672px, 100vw"
                       draggable={false}
                       priority={index === 0}
                       className="select-none object-cover transition-transform duration-700 group-hover:scale-[1.025]"
                     />
 
-                    {/* Zoom Hint */}
                     <span className="absolute bottom-4 left-4 flex size-9 items-center justify-center rounded-full bg-white/85 text-[#1A1A1A] opacity-0 shadow-sm backdrop-blur-md transition group-hover:opacity-100">
                       <ZoomIn size={17} />
                     </span>
@@ -421,18 +360,16 @@ export default function Slider({ images = [] }) {
 
           {/* Image Controls */}
           {validImages.length > 1 && (
-            <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between pointer-events-none">
+            <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex items-end justify-between sm:bottom-5 sm:left-5 sm:right-5">
               {/* Pagination */}
-              <div className="pointer-events-auto flex flex-col items-center gap-1.5 rounded-full bg-black/20 px-2 py-2 backdrop-blur-md">
+              <div className="pointer-events-auto flex flex-col items-center gap-1.5 rounded-full bg-black/25 px-2 py-2 backdrop-blur-md">
                 {validImages.map((image, index) => (
                   <button
                     key={image.id ?? `${image.url}-${index}`}
                     type="button"
                     onClick={() => emblaApi?.scrollTo(index)}
                     aria-label={`نمایش تصویر ${index + 1}`}
-                    aria-current={
-                      selectedIndex === index ? "true" : undefined
-                    }
+                    aria-current={selectedIndex === index ? "true" : undefined}
                     className={`w-1.5 rounded-full transition-all duration-300 ${
                       selectedIndex === index
                         ? "h-2.5 bg-white"
