@@ -45,6 +45,22 @@ function withCacheBust(url = "", stamp = "") {
   return `${url}${sep}v=${stamp}`;
 }
 
+async function readApiResponse(res) {
+  const rawText = await res.text();
+  if (!rawText) return {};
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    const statusHint =
+      res.status === 413
+        ? "حجم ویدیو از محدودیت سرور یا Nginx بیشتر است."
+        : res.status === 307 || res.status === 302 || res.status === 401
+          ? "درخواست به صفحه ورود یا مسیر دیگری ریدایرکت شد."
+          : `پاسخ نامعتبر از سرور دریافت شد (کد ${res.status}).`;
+    throw new Error(statusHint);
+  }
+}
+
 export default function HeroPanelPage() {
   const inputRef = useRef(null);
 
@@ -66,7 +82,7 @@ export default function HeroPanelPage() {
       const res = await fetch(`/panel/hero/api?t=${stamp}`, {
         cache: "no-store",
       });
-      const data = await res.json();
+      const data = await readApiResponse(res);
       if (res.ok) {
         setCurrentHero(data.option || null);
         setRemotePreviewUrl(data.previewUrl || data.option?.hero || "");
@@ -77,10 +93,12 @@ export default function HeroPanelPage() {
           message: data.error || "امکان دریافت اطلاعات هیرو وجود ندارد.",
         });
       }
-    } catch {
+    } catch (error) {
       setStatus({
         type: "error",
-        message: "ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید.",
+        message:
+          error?.message ||
+          "ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید.",
       });
     } finally {
       setLoadingCurrent(false);
@@ -139,9 +157,19 @@ export default function HeroPanelPage() {
       const res = await fetch("/panel/hero/api", {
         method: "POST",
         body: formData,
+        redirect: "manual",
       });
 
-      const data = await res.json();
+      if (
+        res.type === "opaqueredirect" ||
+        (res.status >= 300 && res.status < 400)
+      ) {
+        throw new Error(
+          "درخواست آپلود ریدایرکت شد. دسترسی مسیر /panel/hero/api را بررسی کنید.",
+        );
+      }
+
+      const data = await readApiResponse(res);
       if (!res.ok) {
         throw new Error(data.error || "انتشار فایل با خطا مواجه شد.");
       }
@@ -164,7 +192,7 @@ export default function HeroPanelPage() {
     } catch (error) {
       setStatus({
         type: "error",
-        message: error.message || "خطایی در ثبت فایل رخ داد.",
+        message: error?.message || "خطایی در ثبت فایل رخ داد.",
       });
     } finally {
       setUploading(false);

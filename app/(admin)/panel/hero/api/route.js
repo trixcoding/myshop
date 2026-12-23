@@ -11,6 +11,7 @@ import {
 import { sql } from "@/neon";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const HERO_SLUG = "hero";
 const HERO_PREFIX = "hero/";
@@ -68,24 +69,28 @@ async function ensureOptionsTable() {
 
 async function purgeOtherHeroObjects(keepKey) {
   if (!BUCKET) return;
-  const listed = await s3.send(
-    new ListObjectsV2Command({ Bucket: BUCKET, Prefix: HERO_PREFIX }),
-  );
-  const toDelete = (listed.Contents || [])
-    .map((item) => item.Key)
-    .filter((key) => key && key !== keepKey && !key.endsWith("/"));
+  try {
+    const listed = await s3.send(
+      new ListObjectsV2Command({ Bucket: BUCKET, Prefix: HERO_PREFIX }),
+    );
+    const toDelete = (listed.Contents || [])
+      .map((item) => item.Key)
+      .filter((key) => key && key !== keepKey && !key.endsWith("/"));
 
-  if (!toDelete.length) return;
+    if (!toDelete.length) return;
 
-  await s3.send(
-    new DeleteObjectsCommand({
-      Bucket: BUCKET,
-      Delete: {
-        Objects: toDelete.map((Key) => ({ Key })),
-        Quiet: true,
-      },
-    }),
-  );
+    await s3.send(
+      new DeleteObjectsCommand({
+        Bucket: BUCKET,
+        Delete: {
+          Objects: toDelete.map((Key) => ({ Key })),
+          Quiet: true,
+        },
+      }),
+    );
+  } catch (err) {
+    console.error("Purge hero objects warning:", err);
+  }
 }
 
 async function resolveLatestHeroUrl(storedUrl = "") {
@@ -102,6 +107,19 @@ async function resolveLatestHeroUrl(storedUrl = "") {
       (a, b) => new Date(b.LastModified || 0) - new Date(a.LastModified || 0),
     )[0];
   return latest?.Key ? toHttpsMediaUrl(`${PUBLIC_BASE}/${latest.Key}`) : "";
+}
+
+async function parseJsonSafe(response) {
+  const text = await response.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return {
+      __nonJson: true,
+      rawSnippet: text.slice(0, 160),
+    };
+  }
 }
 
 export async function GET() {
@@ -128,7 +146,7 @@ export async function GET() {
     });
   } catch (error) {
     return NextResponse.json(
-      { error: error.message || "خطا در خواندن ردیف hero از جدول options" },
+      { error: error?.message || "خطا در خواندن ردیف hero از جدول options" },
       { status: 500 },
     );
   }
@@ -140,6 +158,14 @@ export async function POST(request) {
       return NextResponse.json(
         { error: "تنظیمات Liara Object Storage کامل نیست." },
         { status: 500 },
+      );
+    }
+
+    const contentType = request.headers.get("content-type") || "";
+    if (!contentType.includes("multipart/form-data")) {
+      return NextResponse.json(
+        { error: "فرمت ارسال فایل معتبر نیست." },
+        { status: 400 },
       );
     }
 
@@ -212,7 +238,7 @@ export async function POST(request) {
     });
   } catch (error) {
     return NextResponse.json(
-      { error: error.message || "خطا در آپلود یا ذخیره ردیف hero" },
+      { error: error?.message || "خطا در آپلود یا ذخیره ردیف hero" },
       { status: 500 },
     );
   }
