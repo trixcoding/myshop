@@ -11,7 +11,6 @@ import {
   Menu,
   X,
   ShoppingCart,
-  LayoutDashboard,
   ChevronLeft,
   ChevronDown,
   Search,
@@ -22,6 +21,27 @@ const navigation = [
   { title: "سبد خرید", href: "/cart", icon: ShoppingCart },
   { title: "حساب کاربری", href: "/login", icon: User },
 ];
+
+const FALLBACK_VIDEO_URL = "/heroo.mp4";
+const FALLBACK_POSTER_URL = "/1.jpg";
+
+function isVideoMedia(url = "") {
+  return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
+}
+
+function toBrowserMediaUrl(value = "") {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (
+    trimmed.startsWith("blob:") ||
+    trimmed.startsWith("data:") ||
+    trimmed.startsWith("/") ||
+    /^https?:\/\//i.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  return `http://${trimmed}`;
+}
 
 function MonowearLogo({
   className = "h-5 sm:h-6",
@@ -96,14 +116,43 @@ function MonowearLogo({
   );
 }
 
-export default function Header({ categories = [] }) {
+export default function Header({ categories = [], heroUrl = "" }) {
   const router = useRouter();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [query, setQuery] = useState("");
+  const [fetchedHeroUrl, setFetchedHeroUrl] = useState("");
+  const [mediaError, setMediaError] = useState(false);
   const scrollYRef = useRef(0);
+
+  const normalizedPropHero = toBrowserMediaUrl(heroUrl || "");
+  const normalizedFetchedHero = toBrowserMediaUrl(fetchedHeroUrl || "");
+
+  useEffect(() => {
+    setMediaError(false);
+    if (normalizedPropHero) return;
+
+    let active = true;
+    fetch("/panel/hero/api", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        const raw = data.option?.hero || data.previewUrl || "";
+        if (raw) setFetchedHeroUrl(raw);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [normalizedPropHero]);
+
+  const candidateHeroUrl = normalizedPropHero || normalizedFetchedHero;
+  const activeHeroUrl =
+    !mediaError && candidateHeroUrl ? candidateHeroUrl : FALLBACK_VIDEO_URL;
+  const heroIsVideo = isVideoMedia(activeHeroUrl);
 
   const closeMenu = () => {
     setMenuOpen(false);
@@ -184,20 +233,33 @@ export default function Header({ categories = [] }) {
       <div className="absolute inset-0 z-0">
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/1.jpg')" }}
+          style={{
+            backgroundImage: `url('${heroIsVideo ? FALLBACK_POSTER_URL : activeHeroUrl}')`,
+          }}
         />
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster="/1.jpg"
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover object-center motion-reduce:hidden"
-        >
-          <source src="/heroo.mp4" type="video/mp4" />
-        </video>
+        {heroIsVideo ? (
+          <video
+            key={activeHeroUrl}
+            src={activeHeroUrl}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster={FALLBACK_POSTER_URL}
+            aria-hidden="true"
+            onError={() => setMediaError(true)}
+            className="absolute inset-0 h-full w-full object-cover object-center motion-reduce:hidden"
+          />
+        ) : (
+          <img
+            key={activeHeroUrl}
+            src={activeHeroUrl}
+            alt="هیرو MONOWEAR"
+            onError={() => setMediaError(true)}
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+        )}
         <div className="absolute inset-0 bg-[#141A19]/30" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#1E413C]/55 via-transparent to-black/65" />
       </div>

@@ -766,9 +766,6 @@ export default async function ProductPage({ params }) {
               <span className="text-[10px] font-semibold tracking-[0.4em] text-[#1E413C]/70">
                 MONOWEAR
               </span>
-              <p className="mt-1.5 text-[9px] tracking-[0.25em] text-[#8B918E] sm:mt-2">
-                BEYOND THE ORDINARY
-              </p>
             </div>
           </section>
         </div>

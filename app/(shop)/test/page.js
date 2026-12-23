@@ -4,6 +4,9 @@ import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 
 export const dynamic = "force-dynamic";
 
+const FALLBACK_HERO_KEY = "hero/heroo-b8769c64.mp4";
+const VIDEO_EXT_REGEX = /\.(mp4|webm|ogg|mov)(\?.*)?$/i;
+
 export default async function TestStoragePage() {
   const endpoint = process.env.LIARA_ENDPOINT;
   const bucket = process.env.LIARA_BUCKET_NAME;
@@ -29,8 +32,15 @@ export default async function TestStoragePage() {
     (file) => file.Key && !file.Key.endsWith("/") && file.Size > 0,
   );
 
+  const heroVideoFile =
+    files.find(
+      (file) => file.Key.startsWith("hero/") && VIDEO_EXT_REGEX.test(file.Key),
+    ) || files.find((file) => VIDEO_EXT_REGEX.test(file.Key));
+
+  const videoUrl = `${endpoint}/${bucket}/${heroVideoFile?.Key || FALLBACK_HERO_KEY}`;
+
   return (
-    <div className="p-6 space-y-6" dir="ltr">
+    <div className="space-y-6 p-6" dir="ltr">
       <h1 className="text-xl font-bold">Files in Bucket ({files.length})</h1>
 
       {files.length === 0 ? (
@@ -38,7 +48,8 @@ export default async function TestStoragePage() {
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
           {files.map((file) => {
-            const imageUrl = `${endpoint}/${bucket}/${file.Key}`;
+            const fileUrl = `${endpoint}/${bucket}/${file.Key}`;
+            const isVideo = VIDEO_EXT_REGEX.test(file.Key);
 
             return (
               <div
@@ -46,13 +57,23 @@ export default async function TestStoragePage() {
                 className="overflow-hidden rounded-xl border border-gray-200 bg-white"
               >
                 <div className="relative aspect-[3/4] w-full bg-gray-100">
-                  <Image
-                    src={imageUrl}
-                    alt={file.Key}
-                    fill
-                    sizes="(max-width: 768px) 50vw, 25vw"
-                    className="object-cover"
-                  />
+                  {isVideo ? (
+                    <video
+                      src={fileUrl}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <Image
+                      src={fileUrl}
+                      alt={file.Key}
+                      fill
+                      sizes="(max-width: 768px) 50vw, 25vw"
+                      className="object-cover"
+                    />
+                  )}
                 </div>
 
                 <div className="p-3 text-xs">
@@ -68,6 +89,14 @@ export default async function TestStoragePage() {
           })}
         </div>
       )}
+
+      <video
+        src={videoUrl}
+        controls
+        playsInline
+        preload="metadata"
+        className="max-h-[480px] w-full rounded-xl bg-black"
+      />
     </div>
   );
 }

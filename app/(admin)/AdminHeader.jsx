@@ -11,6 +11,7 @@ import {
   Tags,
   Store,
   MessageSquare,
+  Film,
   Settings,
   ChevronLeft,
   Menu,
@@ -39,6 +40,11 @@ const menuItems = [
         icon: PackagePlus,
       },
     ],
+  },
+  {
+    title: "هیرو",
+    href: "/panel/hero",
+    icon: Film,
   },
   {
     title: "سفارشات",
