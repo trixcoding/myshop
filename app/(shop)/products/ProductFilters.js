@@ -74,9 +74,10 @@ export default function ProductFilters({ categories = [] }) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="جستجو در نام محصول، برند، دسته‌بندی (مثلاً: هودی، مشکی، اورسایز)..."
+            placeholder="نام محصول، برند، دسته‌بندی (مثلاً: هودی، مشکی، اورسایز)..."
             className="w-full rounded-none border border-[#DFE3E0] bg-white py-3 pr-11 pl-24 text-xs text-[#1A1A1A] outline-none transition focus:border-[#1E413C] sm:text-sm"
           />
+
           <Search
             size={18}
             className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#858A87]"

@@ -5,6 +5,16 @@ import { getProducts, getCategoriesForFilter } from "./products";
 import ProductFilters from "./ProductFilters";
 import Pagination from "./Pagination";
 
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://monowear.ir"
+).replace(/\/+$/, "");
+
+const GENDER_LABELS = {
+  men: "مردانه",
+  women: "زنانه",
+  unisex: "یونیسکس",
+};
+
 const formatPrice = (price) =>
   new Intl.NumberFormat("fa-IR").format(Number(price || 0));
 
@@ -38,6 +48,64 @@ function getPersianFit(fit) {
   return FIT_LABELS[normalized] || fit;
 }
 
+export async function generateMetadata({ searchParams }) {
+  const params = await searchParams;
+  const query = params?.query?.trim() || "";
+  const categorySlug = params?.category?.trim() || "";
+  const genderKey = params?.gender?.trim().toLowerCase() || "";
+  const page = Math.max(1, Number(params?.page) || 1);
+
+  const categories = await getCategoriesForFilter().catch(() => []);
+  const matchedCategory = categories.find((c) => c.slug === categorySlug);
+  const categoryLabel = matchedCategory?.name || "";
+  const genderLabel = GENDER_LABELS[genderKey] || "";
+
+  const parts = ["کالکشن محصولات"];
+  if (categoryLabel) parts.push(categoryLabel);
+  if (genderLabel) parts.push(genderLabel);
+  if (query) parts.push(`جستجو: ${query}`);
+  if (page > 1) {
+    parts.push(`صفحه ${new Intl.NumberFormat("fa-IR").format(page)}`);
+  }
+
+  const title = `${parts.join(" | ")} | monowear`;
+
+  const description = query
+    ? `نتایج جستجو برای «${query}» در فروشگاه مونوور؛ بررسی قیمت، تنوع سایز و خرید آنلاین پوشاک.`
+    : categoryLabel || genderLabel
+      ? `خرید آنلاین ${[categoryLabel, genderLabel].filter(Boolean).join(" ")} از کالکشن مونوور با ارسال سریع و ضمانت کیفیت.`
+      : "مشاهده و خرید آنلاین جدیدترین پوشاک مردانه و زنانه در کالکشن مونوور با تنوع مدل و کیفیت تضمین‌شده.";
+
+  const canonicalParams = new URLSearchParams();
+  if (categorySlug) canonicalParams.set("category", categorySlug);
+  if (genderKey) canonicalParams.set("gender", genderKey);
+  const canonicalQuery = canonicalParams.toString();
+  const canonicalPath = canonicalQuery
+    ? `/products?${canonicalQuery}`
+    : "/products";
+
+  const shouldNoIndex = Boolean(query) || page > 1;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: `${SITE_URL}${canonicalPath}`,
+    },
+    robots: shouldNoIndex
+      ? { index: false, follow: true }
+      : { index: true, follow: true },
+    openGraph: {
+      title,
+      description,
+      url: `${SITE_URL}${canonicalPath}`,
+      siteName: "monowear",
+      locale: "fa_IR",
+      type: "website",
+    },
+  };
+}
+
 export default async function ProductsPage({ searchParams }) {
   const params = await searchParams;
   const categories = await getCategoriesForFilter();
@@ -51,75 +119,49 @@ export default async function ProductsPage({ searchParams }) {
     page: params.page || 1,
   };
 
-  // کلید یکتا برای فعال شدن دوباره Suspense با تغییر هر فیلتر یا صفحه
   const suspenseKey = JSON.stringify(filters);
 
   return (
     <main dir="rtl" className="min-h-screen bg-[#FAFBFA] text-[#1A1A1A]">
       <div className="mx-auto max-w-[1440px] px-4 pb-20 pt-7 sm:px-7 sm:pt-12 lg:px-12">
-        {/* Collection Header */}
         <header className="mb-8 sm:mb-10">
-          <div className="flex items-center justify-between border-b border-[#E9ECEA] pb-5">
-            <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#1E413C]" />
-              <span className="text-[9px] font-medium tracking-[0.25em] text-[#777] sm:text-[10px]">
-                MONOWEAR / OFFICIAL COLLECTION
-              </span>
-            </div>
-
-            <span className="text-[9px] tracking-widest text-[#999]">
-              EST. 2026
-            </span>
-          </div>
-
           <div className="flex items-end justify-between gap-3 pt-7 sm:pt-10">
             <div>
-              <p className="mb-2 text-[10px] tracking-[0.3em] text-[#8B918E]">
-                DISCOVER OUR STYLE
-              </p>
-
               <h1 className="text-2xl font-medium tracking-tight sm:text-4xl">
                 کالکشن محصولات
               </h1>
 
-              <p className="mt-2 text-[11px] leading-6 text-[#888E8B] sm:text-xs">
+              <p className="mt-2 text-xs leading-6 text-[#888E8B]">
                 انتخابی از استایل‌های متمایز، برای سلیقه‌های خاص.
               </p>
             </div>
           </div>
         </header>
 
-        {/* Filters */}
         <ProductFilters categories={categories} />
 
-        {/* Streamed Products Grid */}
         <Suspense key={suspenseKey} fallback={<ProductsGridSkeleton />}>
           <ProductsGrid filters={filters} rawSearchParams={params} />
         </Suspense>
 
-        {/* Footer */}
         <footer className="mt-16 border-t border-[#E9ECEA] pt-6 sm:mt-24">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xl font-light tracking-[0.25em] text-[#1E413C]">
                 MONOWEAR
               </p>
-              <p className="mt-1 text-[8px] tracking-[0.22em] text-[#999]">
-                BEYOND THE ORDINARY
+              <p className="mt-1 text-[11px] text-[#999]">
+                تجربه خرید پوشاک باکیفیت
               </p>
             </div>
 
-            <p className="text-[9px] text-[#999]">END OF COLLECTION</p>
+            <p className="text-[11px] text-[#999]">تمامی حقوق محفوظ است</p>
           </div>
         </footer>
       </div>
     </main>
   );
 }
-
-// ==========================================
-// Async Server Component: Products Grid
-// ==========================================
 
 async function ProductsGrid({ filters, rawSearchParams }) {
   const { products, totalCount, totalPages, currentPage } = await getProducts({
@@ -151,18 +193,14 @@ async function ProductsGrid({ filters, rawSearchParams }) {
 
   return (
     <>
-      {/* Collection Divider */}
       <div className="mb-5 flex items-center justify-between border-y border-[#E9ECEA] py-3">
-        <span className="text-[9px] tracking-[0.2em] text-[#777]">
-          THE COLLECTION
-        </span>
+        <span className="text-xs text-[#777]">فهرست محصولات</span>
 
-        <span className="text-[10px] text-[#777]">
+        <span className="text-xs text-[#777]">
           {new Intl.NumberFormat("fa-IR").format(totalCount)} محصول
         </span>
       </div>
 
-      {/* Product Grid */}
       <section
         aria-label="محصولات فروشگاه"
         className="grid grid-cols-2 gap-x-3 gap-y-9 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-12 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-14 xl:grid-cols-5"
@@ -179,7 +217,6 @@ async function ProductsGrid({ filters, rawSearchParams }) {
               href={`/products/${product.slug}`}
               className="group min-w-0 outline-none"
             >
-              {/* Product Image */}
               <div className="relative aspect-[3/4] overflow-hidden bg-[#F0F2F0]">
                 {image ? (
                   <Image
@@ -193,39 +230,40 @@ async function ProductsGrid({ filters, rawSearchParams }) {
                 ) : (
                   <div className="flex h-full flex-col items-center justify-center gap-2 text-[#A0A5A2]">
                     <span className="text-3xl font-light">M.</span>
-                    <span className="text-[9px] tracking-widest">NO IMAGE</span>
+                    <span className="text-[11px]">بدون تصویر</span>
                   </div>
                 )}
 
                 {product.fit && (
-                  <span className="absolute right-2.5 top-2.5 bg-brand-burgundy px-2.5 py-1 text-[9px] font-medium tracking-wide text-white sm:right-3 sm:top-3 sm:text-[10px]">
+                  <span className="absolute right-2.5 top-2.5 bg-brand-burgundy px-2.5 py-1 text-[10px] font-medium text-white sm:right-3 sm:top-3">
                     {getPersianFit(product.fit)}
                   </span>
                 )}
 
-                <span className="absolute bottom-2.5 left-2.5 text-[9px] font-light tracking-widest text-white drop-shadow-md">
-                  {String(index + 1).padStart(2, "0")}
+                <span className="absolute bottom-2.5 left-2.5 text-[10px] font-medium text-white drop-shadow-md">
+                  {new Intl.NumberFormat("fa-IR", {
+                    minimumIntegerDigits: 2,
+                  }).format(index + 1)}
                 </span>
 
-                <div className="absolute inset-x-0 bottom-0 hidden translate-y-full bg-[#1E413C]/95 px-3 py-3 text-center text-[10px] text-white transition-transform duration-300 group-hover:translate-y-0 sm:block">
+                <div className="absolute inset-x-0 bottom-0 hidden translate-y-full bg-[#1E413C]/95 px-3 py-3 text-center text-[11px] text-white transition-transform duration-300 group-hover:translate-y-0 sm:block">
                   مشاهده محصول
                 </div>
               </div>
 
-              {/* Product Information */}
               <div className="pt-3 sm:pt-4">
-                <p className="mb-1.5 text-left text-[9px] font-medium tracking-[0.16em] text-[#999E9B] sm:text-[10px]">
+                <p className="mb-1.5 text-left text-[10px] font-medium text-[#999E9B]">
                   {product.brand_name}
                 </p>
 
-                <h2 className="truncate text-[11px] font-medium leading-6 text-[#202421] sm:text-[13px]">
+                <h2 className="truncate text-[12px] font-medium leading-6 text-[#202421] sm:text-[13px]">
                   {product.name}
                 </h2>
 
                 <div className="mt-2 flex items-center justify-between gap-1 border-t border-[#E9ECEA] pt-2.5">
                   <p className="whitespace-nowrap text-[11px] font-semibold text-[#1E413C] sm:text-xs">
                     {formatPrice(product.price)}
-                    <span className="mr-1 text-[9px] font-normal text-[#858A87]">
+                    <span className="mr-1 text-[10px] font-normal text-[#858A87]">
                       تومان
                     </span>
                   </p>
@@ -243,7 +281,6 @@ async function ProductsGrid({ filters, rawSearchParams }) {
         })}
       </section>
 
-      {/* Reusable Pagination */}
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
@@ -253,10 +290,6 @@ async function ProductsGrid({ filters, rawSearchParams }) {
     </>
   );
 }
-
-// ==========================================
-// Skeleton Fallback for Suspense
-// ==========================================
 
 function ProductsGridSkeleton() {
   return (
