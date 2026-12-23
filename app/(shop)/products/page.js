@@ -240,12 +240,6 @@ async function ProductsGrid({ filters, rawSearchParams }) {
                   </span>
                 )}
 
-                <span className="absolute bottom-2.5 left-2.5 text-[10px] font-medium text-white drop-shadow-md">
-                  {new Intl.NumberFormat("fa-IR", {
-                    minimumIntegerDigits: 2,
-                  }).format(index + 1)}
-                </span>
-
                 <div className="absolute inset-x-0 bottom-0 hidden translate-y-full bg-[#1E413C]/95 px-3 py-3 text-center text-[11px] text-white transition-transform duration-300 group-hover:translate-y-0 sm:block">
                   مشاهده محصول
                 </div>
