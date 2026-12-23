@@ -34,6 +34,11 @@ function normalizeHostBase(raw = "") {
     .replace(/\/+$/, "");
 }
 
+function toHttpsMediaUrl(value = "") {
+  const normalized = normalizeHostBase(value);
+  return normalized ? `https://${normalized}` : "";
+}
+
 const PUBLIC_BASE =
   normalizeHostBase(process.env.LIARA_PUBLIC_URL) || "storage.monowear.ir";
 
@@ -85,7 +90,7 @@ async function purgeOtherHeroObjects(keepKey) {
 
 async function resolveLatestHeroUrl(storedUrl = "") {
   const normalizedStored = normalizeHostBase(storedUrl);
-  if (normalizedStored) return normalizedStored;
+  if (normalizedStored) return toHttpsMediaUrl(normalizedStored);
   if (!BUCKET) return "";
 
   const listed = await s3.send(
@@ -96,7 +101,7 @@ async function resolveLatestHeroUrl(storedUrl = "") {
     .sort(
       (a, b) => new Date(b.LastModified || 0) - new Date(a.LastModified || 0),
     )[0];
-  return latest?.Key ? `${PUBLIC_BASE}/${latest.Key}` : "";
+  return latest?.Key ? toHttpsMediaUrl(`${PUBLIC_BASE}/${latest.Key}`) : "";
 }
 
 export async function GET() {
@@ -193,6 +198,7 @@ export async function POST(request) {
     }
 
     revalidatePath("/");
+    revalidatePath("/panel/hero");
 
     const normalizedSaved = {
       ...saved,
@@ -201,7 +207,7 @@ export async function POST(request) {
 
     return NextResponse.json({
       option: normalizedSaved,
-      previewUrl: normalizedSaved.hero,
+      previewUrl: toHttpsMediaUrl(normalizedSaved.hero),
       fileKey: key,
     });
   } catch (error) {

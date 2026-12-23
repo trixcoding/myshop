@@ -40,7 +40,7 @@ function toBrowserMediaUrl(value = "") {
   ) {
     return trimmed;
   }
-  return `http://${trimmed}`;
+  return `https://${trimmed}`;
 }
 
 function MonowearLogo({
