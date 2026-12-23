@@ -231,12 +231,14 @@ export default function Header({ categories = [], heroUrl = "" }) {
       className="relative isolate h-[93vh] min-h-[620px] overflow-hidden bg-[#141A19] text-white"
     >
       <div className="absolute inset-0 z-0">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url('${heroIsVideo ? FALLBACK_POSTER_URL : activeHeroUrl}')`,
-          }}
-        />
+        {!heroIsVideo && (
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{
+              backgroundImage: `url('${activeHeroUrl}')`,
+            }}
+          />
+        )}
         {heroIsVideo ? (
           <video
             key={activeHeroUrl}
@@ -260,8 +262,8 @@ export default function Header({ categories = [], heroUrl = "" }) {
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
         )}
-        <div className="absolute inset-0 bg-[#141A19]/30" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1E413C]/55 via-transparent to-black/65" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/35 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/45 to-transparent" />
       </div>
 
       <div className="relative z-10 flex h-full flex-col justify-between">
